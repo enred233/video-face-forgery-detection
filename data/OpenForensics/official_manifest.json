@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Val.zip",
+    "size": 3120227393,
+    "checksum": "md5:80e7f692665d1758ac9ce581196e9d8d"
+  },
+  {
+    "name": "Val_poly.json",
+    "size": 121745120,
+    "checksum": "md5:3c08659bdf1824be73f06e3f0848140f"
+  },
+  {
+    "name": "readme.txt",
+    "size": 854,
+    "checksum": "md5:caba0f55279cc8ce7619f3a3f3bf7a9f"
+  },
+  {
+    "name": "Train_part_1.zip",
+    "size": 4468028251,
+    "checksum": "md5:3fce7b51718c506135ec118d439e3522"
+  },
+  {
+    "name": "Train_part_2.zip",
+    "size": 4485069008,
+    "checksum": "md5:78db7c5a8b4c2c943428b8312beebb81"
+  },
+  {
+    "name": "Train_part_3.zip",
+    "size": 4449860724,
+    "checksum": "md5:8eff2225f34b614d298ca1c73f47ad68"
+  },
+  {
+    "name": "Train_part_4.zip",
+    "size": 4534688984,
+    "checksum": "md5:a59351777587618f49aefe0a95438718"
+  },
+  {
+    "name": "Train_part_5.zip",
+    "size": 1981870517,
+    "checksum": "md5:4d60a35c3956f36876c815a73e3dce39"
+  },
+  {
+    "name": "Train_poly.json",
+    "size": 531466500,
+    "checksum": "md5:37a081e324f35b4605d70e7b781e8dd9"
+  },
+  {
+    "name": "Test-Dev_part_1.zip",
+    "size": 4381060728,
+    "checksum": "md5:ad958b2a65f630926deba0ed85881e44"
+  },
+  {
+    "name": "Test-Dev_part_2.zip",
+    "size": 3818459756,
+    "checksum": "md5:64d4ad319c256916384d1263d451efaf"
+  },
+  {
+    "name": "Test-Dev_poly.json",
+    "size": 313352360,
+    "checksum": "md5:2a979d06c7d358a06245d398461ab6df"
+  },
+  {
+    "name": "Test-Challenge_part_1.zip",
+    "size": 5198816664,
+    "checksum": "md5:e8e25ab2427c44052d3a96f6e7c9c268"
+  },
+  {
+    "name": "Test-Challenge_part_2.zip",
+    "size": 5205900533,
+    "checksum": "md5:f624d5f80aee3b0999a49d26679294fb"
+  },
+  {
+    "name": "Test-Challenge_part_3.zip",
+    "size": 5203383542,
+    "checksum": "md5:3e0224b32637429422beacbecaabc96b"
+  },
+  {
+    "name": "Test-Challenge_part_4.zip",
+    "size": 5199204428,
+    "checksum": "md5:134fb2e813d8beebf063294862c39475"
+  },
+  {
+    "name": "Test-Challenge_part_5.zip",
+    "size": 2600084795,
+    "checksum": "md5:cd3977812dd79213607c905822c33c0b"
+  },
+  {
+    "name": "Test-Challenge_poly.json",
+    "size": 747838044,
+    "checksum": "md5:4fc30c976c6c4a4c55816bd3c345454b"
+  }
+]

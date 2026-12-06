@@ -1,0 +1,82 @@
+{
+  "note": "Frame numbering starts at 0; luminance absolute difference on outer border of 64x36 downsampled frames, central 40x24 excluded. Grayscale range 0..255.",
+  "results": {
+    "Deepfakes/469_481": {
+      "reference": "469",
+      "frames_compared": 414,
+      "mean": 0.244,
+      "max": 0.336,
+      "above_4": []
+    },
+    "Deepfakes/481_469": {
+      "reference": "481",
+      "frames_compared": 414,
+      "mean": 0.169,
+      "max": 0.268,
+      "above_4": []
+    },
+    "Deepfakes/585_599": {
+      "reference": "585",
+      "frames_compared": 359,
+      "mean": 0.194,
+      "max": 0.284,
+      "above_4": []
+    },
+    "Deepfakes/599_585": {
+      "reference": "599",
+      "frames_compared": 398,
+      "mean": 0.2,
+      "max": 0.244,
+      "above_4": []
+    },
+    "Face2Face/585_599": {
+      "reference": "585",
+      "frames_compared": 359,
+      "mean": 0.197,
+      "max": 0.382,
+      "above_4": []
+    },
+    "Face2Face/599_585": {
+      "reference": "599",
+      "frames_compared": 359,
+      "mean": 0.196,
+      "max": 0.301,
+      "above_4": []
+    },
+    "FaceShifter/585_599": {
+      "reference": "585",
+      "frames_compared": 359,
+      "mean": 0.271,
+      "max": 0.333,
+      "above_4": []
+    },
+    "FaceShifter/599_585": {
+      "reference": "599",
+      "frames_compared": 398,
+      "mean": 0.389,
+      "max": 0.522,
+      "above_4": []
+    },
+    "FaceSwap/585_599": {
+      "reference": "585",
+      "frames_compared": 359,
+      "mean": 0.194,
+      "max": 0.274,
+      "above_4": []
+    },
+    "FaceSwap/599_585": {
+      "reference": "599",
+      "frames_compared": 359,
+      "mean": 0.214,
+      "max": 0.329,
+      "above_4": []
+    },
+    "NeuralTextures/585_599": {
+      "reference": "585",
+      "frames_compared": 359,
+      "mean": 0.224,
+      "max": 0.303,
+      "above_4": []
+    }
+  }
+}

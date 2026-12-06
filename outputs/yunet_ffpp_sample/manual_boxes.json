@@ -1,0 +1,406 @@
+{
+  "source": "FaceForensics++ sample original_sequences/youtube/c23/videos only",
+  "scope": "AI-assisted visual review of original frames, blind to all model detections. No human review was performed. Visually estimated boxes are unsuitable as pixel-accurate ground truth.",
+  "coordinate_system": "Original decoded image pixels, [xmin, ymin, xmax, ymax), origin at top left; zero-based frame indices.",
+  "frame_rule": "round((frame_count-1)*fraction), Python round, fractions 0.1,0.5,0.9; OpenCV decode at frame index; no model or detector was run or viewed while annotating.",
+  "box_guideline": "Enclose the visible facial area from forehead/hairline through chin, temple or outer ear when visible. Exclude hair volume, neck and hands. The main shots and the identifiable left-background staffer were visually marked by the AI assistant using coordinate grids. Numeric edges are approximate: roughly 8\u201320 px for the large faces and 5\u201315 px for the blurry staffer.",
+  "scoring_guideline": "faces includes one clear main human per frame and one confidently recognizable but blurred profile when present. Use main tag for main-only results, and both tags for all eligible visible faces. In 585, exclude uncertain partly occluded people and people on the background monitor from recall; ignore detections on these indicated approximate regions when counting false positives. Toy depictions in 481 are non-human negatives. Ignore regions represent uncertain regions and are not positive face boxes.",
+  "frames": [
+    {
+      "video_id": "469",
+      "frame_index": 41,
+      "frame_count": 414,
+      "frame_width": 854,
+      "frame_height": 480,
+      "timestamp_seconds": 1.36667,
+      "faces": [
+        {
+          "tag": "main",
+          "visibility": "clear",
+          "bbox_xyxy": [
+            355,
+            53,
+            512,
+            307
+          ]
+        }
+      ],
+      "ignore_regions": []
+    },
+    {
+      "video_id": "469",
+      "frame_index": 206,
+      "frame_count": 414,
+      "frame_width": 854,
+      "frame_height": 480,
+      "timestamp_seconds": 6.86667,
+      "faces": [
+        {
+          "tag": "main",
+          "visibility": "clear",
+          "bbox_xyxy": [
+            344,
+            55,
+            508,
+            311
+          ]
+        }
+      ],
+      "ignore_regions": []
+    },
+    {
+      "video_id": "469",
+      "frame_index": 372,
+      "frame_count": 414,
+      "frame_width": 854,
+      "frame_height": 480,
+      "timestamp_seconds": 12.4,
+      "faces": [
+        {
+          "tag": "main",
+          "visibility": "clear",
+          "bbox_xyxy": [
+            363,
+            64,
+            520,
+            327
+          ]
+        }
+      ],
+      "ignore_regions": []
+    },
+    {
+      "video_id": "481",
+      "frame_index": 41,
+      "frame_count": 414,
+      "frame_width": 1280,
+      "frame_height": 720,
+      "timestamp_seconds": 1.36667,
+      "faces": [
+        {
+          "tag": "main",
+          "visibility": "clear",
+          "bbox_xyxy": [
+            856,
+            116,
+            1026,
+            336
+          ]
+        }
+      ],
+      "ignore_regions": [],
+      "note": "Background TV shows toys or product details, not live human faces."
+    },
+    {
+      "video_id": "481",
+      "frame_index": 206,
+      "frame_count": 414,
+      "frame_width": 1280,
+      "frame_height": 720,
+      "timestamp_seconds": 6.86667,
+      "faces": [
+        {
+          "tag": "main",
+          "visibility": "clear",
+          "bbox_xyxy": [
+            852,
+            118,
+            1025,
+            345
+          ]
+        }
+      ],
+      "ignore_regions": [],
+      "note": "Background TV shows toys or product details, not live human faces."
+    },
+    {
+      "video_id": "481",
+      "frame_index": 372,
+      "frame_count": 414,
+      "frame_width": 1280,
+      "frame_height": 720,
+      "timestamp_seconds": 12.4,
+      "faces": [
+        {
+          "tag": "main",
+          "visibility": "clear",
+          "bbox_xyxy": [
+            833,
+            118,
+            1008,
+            335
+          ]
+        }
+      ],
+      "ignore_regions": [],
+      "note": "Background TV shows toys or product details, not live human faces."
+    },
+    {
+      "video_id": "585",
+      "frame_index": 36,
+      "frame_count": 359,
+      "frame_width": 1280,
+      "frame_height": 720,
+      "timestamp_seconds": 1.2,
+      "faces": [
+        {
+          "tag": "main",
+          "visibility": "clear",
+          "bbox_xyxy": [
+            541,
+            117,
+            766,
+            380
+          ]
+        },
+        {
+          "tag": "background_profile",
+          "visibility": "blurred, identifiable human in left background",
+          "bbox_xyxy": [
+            195,
+            314,
+            273,
+            396
+          ]
+        }
+      ],
+      "ignore_regions": [
+        {
+          "reason": "right background person only partly visible behind foreground monitor; facial outline uncertain",
+          "bbox_xyxy": [
+            1231,
+            385,
+            1280,
+            434
+          ]
+        },
+        {
+          "reason": "very small/ambiguous head behind left monitor",
+          "bbox_xyxy": [
+            372,
+            315,
+            412,
+            357
+          ]
+        },
+        {
+          "reason": "very blurred human-sized blob in center-right background",
+          "bbox_xyxy": [
+            842,
+            306,
+            884,
+            359
+          ]
+        },
+        {
+          "reason": "figures on wall television; screen depictions excluded",
+          "bbox_xyxy": [
+            1041,
+            75,
+            1275,
+            246
+          ]
+        }
+      ]
+    },
+    {
+      "video_id": "585",
+      "frame_index": 179,
+      "frame_count": 359,
+      "frame_width": 1280,
+      "frame_height": 720,
+      "timestamp_seconds": 5.96667,
+      "faces": [
+        {
+          "tag": "main",
+          "visibility": "clear",
+          "bbox_xyxy": [
+            530,
+            129,
+            754,
+            395
+          ]
+        },
+        {
+          "tag": "background_profile",
+          "visibility": "blurred, identifiable human in left background",
+          "bbox_xyxy": [
+            195,
+            320,
+            275,
+            402
+          ]
+        }
+      ],
+      "ignore_regions": [
+        {
+          "reason": "right background person only partly visible behind foreground monitor; facial outline uncertain",
+          "bbox_xyxy": [
+            1214,
+            383,
+            1276,
+            434
+          ]
+        },
+        {
+          "reason": "very small/ambiguous head behind left monitor",
+          "bbox_xyxy": [
+            391,
+            309,
+            429,
+            356
+          ]
+        },
+        {
+          "reason": "very blurred human-sized blob in center-right background",
+          "bbox_xyxy": [
+            840,
+            307,
+            885,
+            362
+          ]
+        },
+        {
+          "reason": "figures on wall television; screen depictions excluded",
+          "bbox_xyxy": [
+            1041,
+            75,
+            1275,
+            246
+          ]
+        }
+      ]
+    },
+    {
+      "video_id": "585",
+      "frame_index": 322,
+      "frame_count": 359,
+      "frame_width": 1280,
+      "frame_height": 720,
+      "timestamp_seconds": 10.73333,
+      "faces": [
+        {
+          "tag": "main",
+          "visibility": "clear",
+          "bbox_xyxy": [
+            541,
+            116,
+            770,
+            382
+          ]
+        },
+        {
+          "tag": "background_profile",
+          "visibility": "blurred, identifiable human in left background",
+          "bbox_xyxy": [
+            195,
+            323,
+            276,
+            407
+          ]
+        }
+      ],
+      "ignore_regions": [
+        {
+          "reason": "right background person only partly visible behind foreground monitor; facial outline uncertain",
+          "bbox_xyxy": [
+            1154,
+            380,
+            1226,
+            434
+          ]
+        },
+        {
+          "reason": "very small/ambiguous head behind left monitor",
+          "bbox_xyxy": [
+            400,
+            312,
+            438,
+            355
+          ]
+        },
+        {
+          "reason": "very blurred human-sized blob in center-right background",
+          "bbox_xyxy": [
+            843,
+            310,
+            888,
+            366
+          ]
+        },
+        {
+          "reason": "figures on wall television; screen depictions excluded",
+          "bbox_xyxy": [
+            1041,
+            75,
+            1275,
+            246
+          ]
+        }
+      ]
+    },
+    {
+      "video_id": "599",
+      "frame_index": 40,
+      "frame_count": 398,
+      "frame_width": 1280,
+      "frame_height": 720,
+      "timestamp_seconds": 1.33333,
+      "faces": [
+        {
+          "tag": "main",
+          "visibility": "clear",
+          "bbox_xyxy": [
+            497,
+            70,
+            721,
+            362
+          ]
+        }
+      ],
+      "ignore_regions": []
+    },
+    {
+      "video_id": "599",
+      "frame_index": 198,
+      "frame_count": 398,
+      "frame_width": 1280,
+      "frame_height": 720,
+      "timestamp_seconds": 6.6,
+      "faces": [
+        {
+          "tag": "main",
+          "visibility": "clear",
+          "bbox_xyxy": [
+            512,
+            68,
+            740,
+            358
+          ]
+        }
+      ],
+      "ignore_regions": []
+    },
+    {
+      "video_id": "599",
+      "frame_index": 357,
+      "frame_count": 398,
+      "frame_width": 1280,
+      "frame_height": 720,
+      "timestamp_seconds": 11.9,
+      "faces": [
+        {
+          "tag": "main",
+          "visibility": "clear",
+          "bbox_xyxy": [
+            543,
+            65,
+            767,
+            352
+          ]
+        }
+      ],
+      "ignore_regions": []
+    }
+  ]
+}

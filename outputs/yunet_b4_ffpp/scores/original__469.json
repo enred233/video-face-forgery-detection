@@ -1,0 +1,20 @@
+{
+  "method": "original",
+  "clip": "469",
+  "path": "data\\FaceForensics++-sample\\original_sequences\\youtube\\c23\\videos\\469.mp4",
+  "width": 854,
+  "height": 480,
+  "fps": 30.0,
+  "frames": 414,
+  "faces": 414,
+  "frames_with_faces": 414,
+  "multiface_frames": 0,
+  "seconds": 4.39,
+  "threshold": 0.85,
+  "weight_sha256": "74cbd82d7be1bf5e6adec717824274a95b4509b02e1e78401608d32b3cbeaf0f",
+  "source_size": 937610,
+  "source_mtime_ns": 1796539789956598100,
+  "device": "GPU",
+  "first_batch_max_absolute_logit_difference": 3.5762786865234375e-06,
+  "boxes": "previous full-resolution YuNet outputs"
+}

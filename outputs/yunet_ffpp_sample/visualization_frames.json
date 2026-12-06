@@ -1,0 +1,93 @@
+{
+  "selection_note": "Contact sheet selects challenging frames; two views of 585_599 illustrate the threshold effect on a background face. All boxes use the same threshold. Mask boxes are derived from the complete foreground at gray >127, not model predictions.",
+  "output_fps": 15,
+  "segments": [
+    {
+      "pair": "469_481",
+      "selection": "掩膜中心被检出时两侧最低目标置信分的帧",
+      "source_fps": 30.0,
+      "output_frames": 60,
+      "examples": [
+        {
+          "selected_frame": 123,
+          "label": "",
+          "source_start_inclusive": 63,
+          "source_last_displayed": 181,
+          "frames": 60,
+          "face_counts": {
+            "original": 1,
+            "swapped": 1
+          }
+        }
+      ]
+    },
+    {
+      "pair": "481_469",
+      "selection": "掩膜中心被检出时两侧最低目标置信分的帧",
+      "source_fps": 30.0,
+      "output_frames": 60,
+      "examples": [
+        {
+          "selected_frame": 343,
+          "label": "",
+          "source_start_inclusive": 283,
+          "source_last_displayed": 401,
+          "frames": 60,
+          "face_counts": {
+            "original": 1,
+            "swapped": 1
+          }
+        }
+      ]
+    },
+    {
+      "pair": "585_599",
+      "selection": "同一左侧背景人脸在前后两个时刻跨过检测阈值",
+      "source_fps": 30.0,
+      "output_frames": 60,
+      "examples": [
+        {
+          "selected_frame": 36,
+          "label": "原片左侧背景人脸低于阈值",
+          "source_start_inclusive": 6,
+          "source_last_displayed": 64,
+          "frames": 30,
+          "face_counts": {
+            "original": 1,
+            "swapped": 1
+          }
+        },
+        {
+          "selected_frame": 322,
+          "label": "原片左侧背景人脸达到阈值",
+          "source_start_inclusive": 292,
+          "source_last_displayed": 350,
+          "frames": 30,
+          "face_counts": {
+            "original": 2,
+            "swapped": 1
+          }
+        }
+      ]
+    },
+    {
+      "pair": "599_585",
+      "selection": "掩膜中心被检出时两侧最低目标置信分的帧",
+      "source_fps": 30.0,
+      "output_frames": 60,
+      "examples": [
+        {
+          "selected_frame": 36,
+          "label": "",
+          "source_start_inclusive": 0,
+          "source_last_displayed": 118,
+          "frames": 60,
+          "face_counts": {
+            "original": 1,
+            "swapped": 1
+          }
+        }
+      ]
+    }
+  ]
+}

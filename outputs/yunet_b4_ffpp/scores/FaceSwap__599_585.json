@@ -1,0 +1,20 @@
+{
+  "method": "FaceSwap",
+  "clip": "599_585",
+  "path": "data\\FaceForensics++-sample\\manipulated_sequences\\FaceSwap\\c23\\videos\\599_585.mp4",
+  "width": 1280,
+  "height": 720,
+  "fps": 30.0,
+  "frames": 359,
+  "faces": 359,
+  "frames_with_faces": 359,
+  "multiface_frames": 0,
+  "seconds": 24.43,
+  "threshold": 0.85,
+  "weight_sha256": "74cbd82d7be1bf5e6adec717824274a95b4509b02e1e78401608d32b3cbeaf0f",
+  "source_size": 1962950,
+  "source_mtime_ns": 1796542574472854000,
+  "device": "GPU",
+  "first_batch_max_absolute_logit_difference": 3.5762786865234375e-06,
+  "boxes": "new full-resolution YuNet inference"
+}

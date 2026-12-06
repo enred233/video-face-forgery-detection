@@ -1,0 +1,29 @@
+{
+  "0.7": {
+    "main_total": 12,
+    "main_hit": 12,
+    "unmatched_outside_ignore_region": 2,
+    "background_profile_total": 3,
+    "background_profile_hit": 3,
+    "unmatched_in_ignore_region": 1
+  },
+  "0.8": {
+    "main_total": 12,
+    "main_hit": 12,
+    "background_profile_total": 3,
+    "background_profile_hit": 3,
+    "unmatched_in_ignore_region": 1
+  },
+  "0.85": {
+    "main_total": 12,
+    "main_hit": 12,
+    "background_profile_total": 3,
+    "background_profile_hit": 3
+  },
+  "0.9": {
+    "main_total": 12,
+    "main_hit": 12,
+    "background_profile_total": 3,
+    "background_profile_hit": 2
+  }
+}

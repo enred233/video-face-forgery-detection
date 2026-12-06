@@ -1,0 +1,48 @@
+{
+  "fps": 30,
+  "frames": 600,
+  "method": "Fixed source IDs, times and methods; selection did not depend on scores.",
+  "prediction": "Per-face unsmoothed fake softmax score, display threshold 0.5.",
+  "chapters": [
+    {
+      "method": "Deepfakes",
+      "clip": "585_599",
+      "reference": "585",
+      "kind": "身份替换",
+      "input_start_frame_0based": 15,
+      "input_last_frame_0based": 164,
+      "output_start_frame_0based": 0,
+      "frame_count": 150
+    },
+    {
+      "method": "FaceSwap",
+      "clip": "599_585",
+      "reference": "599",
+      "kind": "身份替换",
+      "input_start_frame_0based": 45,
+      "input_last_frame_0based": 194,
+      "output_start_frame_0based": 150,
+      "frame_count": 150
+    },
+    {
+      "method": "FaceShifter",
+      "clip": "585_599",
+      "reference": "585",
+      "kind": "身份替换",
+      "input_start_frame_0based": 208,
+      "input_last_frame_0based": 357,
+      "output_start_frame_0based": 300,
+      "frame_count": 150
+    },
+    {
+      "method": "Face2Face",
+      "clip": "599_585",
+      "reference": "599",
+      "kind": "表情修改",
+      "input_start_frame_0based": 105,
+      "input_last_frame_0based": 254,
+      "output_start_frame_0based": 450,
+      "frame_count": 150
+    }
+  ]
+}

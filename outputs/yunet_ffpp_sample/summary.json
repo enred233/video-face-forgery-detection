@@ -1,0 +1,306 @@
+{
+  "model": "face_detection_yunet_2023mar.onnx",
+  "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+  "cv2": "4.12.0",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "input": "native resolution",
+  "threads": 4,
+  "thresholds": [
+    0.7,
+    0.8,
+    0.9
+  ],
+  "nms": 0.3,
+  "reader_candidate_floor": 0.65,
+  "mask_rule": "binary at gray >127; center of nonempty mask bounding rectangle lies inside predicted box",
+  "pairs": {
+    "469_481": {
+      "width": 854,
+      "height": 480,
+      "frames": 414,
+      "fps": 30.0,
+      "counts": {
+        "original": {
+          "0.7": {
+            "frames": 414,
+            "scored": 414,
+            "any_face": 414,
+            "target_hit": 414,
+            "additional_boxes": 0,
+            "multi_box_frames": 0,
+            "longest_target_miss_run": 0
+          },
+          "0.8": {
+            "frames": 414,
+            "scored": 414,
+            "any_face": 414,
+            "target_hit": 414,
+            "additional_boxes": 0,
+            "multi_box_frames": 0,
+            "longest_target_miss_run": 0
+          },
+          "0.9": {
+            "frames": 414,
+            "scored": 414,
+            "any_face": 414,
+            "target_hit": 414,
+            "additional_boxes": 0,
+            "multi_box_frames": 0,
+            "longest_target_miss_run": 0
+          }
+        },
+        "swapped": {
+          "0.7": {
+            "frames": 414,
+            "scored": 414,
+            "any_face": 414,
+            "target_hit": 414,
+            "additional_boxes": 0,
+            "multi_box_frames": 0,
+            "longest_target_miss_run": 0
+          },
+          "0.8": {
+            "frames": 414,
+            "scored": 414,
+            "any_face": 414,
+            "target_hit": 414,
+            "additional_boxes": 0,
+            "multi_box_frames": 0,
+            "longest_target_miss_run": 0
+          },
+          "0.9": {
+            "frames": 414,
+            "scored": 414,
+            "any_face": 414,
+            "target_hit": 414,
+            "additional_boxes": 0,
+            "multi_box_frames": 0,
+            "longest_target_miss_run": 0
+          }
+        }
+      },
+      "detector_seconds": 28.87,
+      "sampled_mean_background_absdiff_0_to_255": 1.1,
+      "median_edit_bbox_iou_at_090": {
+        "original": 0.6053,
+        "swapped": 0.6089
+      }
+    },
+    "481_469": {
+      "width": 1280,
+      "height": 720,
+      "frames": 414,
+      "fps": 30.0,
+      "counts": {
+        "original": {
+          "0.7": {
+            "frames": 414,
+            "scored": 414,
+            "any_face": 414,
+            "target_hit": 414,
+            "additional_boxes": 111,
+            "multi_box_frames": 86,
+            "longest_target_miss_run": 0
+          },
+          "0.8": {
+            "frames": 414,
+            "scored": 414,
+            "any_face": 414,
+            "target_hit": 414,
+            "additional_boxes": 17,
+            "multi_box_frames": 17,
+            "longest_target_miss_run": 0
+          },
+          "0.9": {
+            "frames": 414,
+            "scored": 414,
+            "any_face": 414,
+            "target_hit": 414,
+            "additional_boxes": 0,
+            "multi_box_frames": 0,
+            "longest_target_miss_run": 0
+          }
+        },
+        "swapped": {
+          "0.7": {
+            "frames": 414,
+            "scored": 414,
+            "any_face": 414,
+            "target_hit": 414,
+            "additional_boxes": 123,
+            "multi_box_frames": 91,
+            "longest_target_miss_run": 0
+          },
+          "0.8": {
+            "frames": 414,
+            "scored": 414,
+            "any_face": 414,
+            "target_hit": 414,
+            "additional_boxes": 20,
+            "multi_box_frames": 20,
+            "longest_target_miss_run": 0
+          },
+          "0.9": {
+            "frames": 414,
+            "scored": 414,
+            "any_face": 414,
+            "target_hit": 414,
+            "additional_boxes": 0,
+            "multi_box_frames": 0,
+            "longest_target_miss_run": 0
+          }
+        }
+      },
+      "detector_seconds": 42.695,
+      "sampled_mean_background_absdiff_0_to_255": 1.343,
+      "median_edit_bbox_iou_at_090": {
+        "original": 0.6165,
+        "swapped": 0.6197
+      }
+    },
+    "585_599": {
+      "width": 1280,
+      "height": 720,
+      "frames": 359,
+      "fps": 30.0,
+      "counts": {
+        "original": {
+          "0.7": {
+            "frames": 359,
+            "scored": 359,
+            "any_face": 359,
+            "target_hit": 359,
+            "additional_boxes": 448,
+            "multi_box_frames": 359,
+            "longest_target_miss_run": 0
+          },
+          "0.8": {
+            "frames": 359,
+            "scored": 359,
+            "any_face": 359,
+            "target_hit": 359,
+            "additional_boxes": 375,
+            "multi_box_frames": 359,
+            "longest_target_miss_run": 0
+          },
+          "0.9": {
+            "frames": 359,
+            "scored": 359,
+            "any_face": 359,
+            "target_hit": 359,
+            "additional_boxes": 42,
+            "multi_box_frames": 42,
+            "longest_target_miss_run": 0
+          }
+        },
+        "swapped": {
+          "0.7": {
+            "frames": 359,
+            "scored": 359,
+            "any_face": 359,
+            "target_hit": 359,
+            "additional_boxes": 451,
+            "multi_box_frames": 359,
+            "longest_target_miss_run": 0
+          },
+          "0.8": {
+            "frames": 359,
+            "scored": 359,
+            "any_face": 359,
+            "target_hit": 359,
+            "additional_boxes": 395,
+            "multi_box_frames": 359,
+            "longest_target_miss_run": 0
+          },
+          "0.9": {
+            "frames": 359,
+            "scored": 359,
+            "any_face": 359,
+            "target_hit": 359,
+            "additional_boxes": 71,
+            "multi_box_frames": 71,
+            "longest_target_miss_run": 0
+          }
+        }
+      },
+      "detector_seconds": 42.604,
+      "sampled_mean_background_absdiff_0_to_255": 1.277,
+      "median_edit_bbox_iou_at_090": {
+        "original": 0.574,
+        "swapped": 0.6009
+      }
+    },
+    "599_585": {
+      "width": 1280,
+      "height": 720,
+      "frames": 398,
+      "fps": 30.0,
+      "counts": {
+        "original": {
+          "0.7": {
+            "frames": 398,
+            "scored": 398,
+            "any_face": 398,
+            "target_hit": 398,
+            "additional_boxes": 30,
+            "multi_box_frames": 30,
+            "longest_target_miss_run": 0
+          },
+          "0.8": {
+            "frames": 398,
+            "scored": 398,
+            "any_face": 398,
+            "target_hit": 398,
+            "additional_boxes": 1,
+            "multi_box_frames": 1,
+            "longest_target_miss_run": 0
+          },
+          "0.9": {
+            "frames": 398,
+            "scored": 398,
+            "any_face": 398,
+            "target_hit": 398,
+            "additional_boxes": 0,
+            "multi_box_frames": 0,
+            "longest_target_miss_run": 0
+          }
+        },
+        "swapped": {
+          "0.7": {
+            "frames": 398,
+            "scored": 398,
+            "any_face": 398,
+            "target_hit": 398,
+            "additional_boxes": 33,
+            "multi_box_frames": 32,
+            "longest_target_miss_run": 0
+          },
+          "0.8": {
+            "frames": 398,
+            "scored": 398,
+            "any_face": 398,
+            "target_hit": 398,
+            "additional_boxes": 0,
+            "multi_box_frames": 0,
+            "longest_target_miss_run": 0
+          },
+          "0.9": {
+            "frames": 398,
+            "scored": 398,
+            "any_face": 398,
+            "target_hit": 398,
+            "additional_boxes": 0,
+            "multi_box_frames": 0,
+            "longest_target_miss_run": 0
+          }
+        }
+      },
+      "detector_seconds": 42.052,
+      "sampled_mean_background_absdiff_0_to_255": 1.39,
+      "median_edit_bbox_iou_at_090": {
+        "original": 0.6008,
+        "swapped": 0.6032
+      }
+    }
+  }
+}
