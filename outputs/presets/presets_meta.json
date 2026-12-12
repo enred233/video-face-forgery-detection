@@ -1,0 +1,27 @@
+{
+  "case_1": {
+    "title": "演播室多人消路人误报 (585_599)",
+    "target": "599",
+    "local_video_rel": "data/FaceForensics++-sample/manipulated_sequences/Deepfakes/c23/videos/585_599.mp4"
+  },
+  "case_2": {
+    "title": "20秒真视频局部换脸混剪定位（通用无参考照模式）",
+    "use_ref": false,
+    "target": "494",
+    "gt_t_start": 8.6,
+    "gt_t_end": 11.04,
+    "method": "Deepfakes",
+    "local_video_rel": "outputs/presets/case_2/source.mp4"
+  },
+  "case_3": {
+    "title": "未见算法 FaceShifter (599_585) 新旧对比",
+    "target": "585",
+    "local_video_rel": "data/FaceForensics++-sample/manipulated_sequences/FaceShifter/c23/videos/599_585.mp4"
+  },
+  "case_4": {
+    "title": "Celeb-DF-v2 明星跨访谈肖像维权 (id1_id9_0007)",
+    "target": "Celeb_id9",
+    "celebdf_rel": "Celeb-synthesis/id1_id9_0007.mp4",
+    "local_video_rel": "outputs/presets/case_4/source.mp4"
+  }
+}

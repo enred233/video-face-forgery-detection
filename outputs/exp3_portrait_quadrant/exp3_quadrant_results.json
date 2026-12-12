@@ -1,0 +1,406 @@
+{
+  "quad_labels": [
+    "Q1_本人真",
+    "Q2_本人侵权假",
+    "Q3_无关真",
+    "Q4_非目标假"
+  ],
+  "suites": {
+    "dfd_test10": {
+      "n_pairs": 866,
+      "methods": {
+        "id_only": {
+          "macro_f1": {
+            "mean": 0.26098,
+            "ci_low": 0.24325,
+            "ci_high": 0.2778
+          },
+          "q2_alert_auroc": {
+            "mean": 0.73077,
+            "ci_low": 0.695,
+            "ci_high": 0.76441
+          },
+          "tpr_at_fpr_1pct": {
+            "mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0
+          },
+          "tpr_at_fpr_5pct": {
+            "mean": 0.003,
+            "ci_low": 0.0,
+            "ci_high": 0.01231
+          },
+          "confusion_matrix": [
+            [
+              75,
+              0,
+              25,
+              0
+            ],
+            [
+              7,
+              0,
+              326,
+              0
+            ],
+            [
+              1,
+              0,
+              99,
+              0
+            ],
+            [
+              0,
+              0,
+              333,
+              0
+            ]
+          ]
+        },
+        "forgery_only": {
+          "macro_f1": {
+            "mean": 0.26578,
+            "ci_low": 0.24845,
+            "ci_high": 0.2844
+          },
+          "q2_alert_auroc": {
+            "mean": 0.66315,
+            "ci_low": 0.62837,
+            "ci_high": 0.69736
+          },
+          "tpr_at_fpr_1pct": {
+            "mean": 0.003,
+            "ci_low": 0.0,
+            "ci_high": 0.03952
+          },
+          "tpr_at_fpr_5pct": {
+            "mean": 0.003,
+            "ci_low": 0.04166,
+            "ci_high": 0.12467
+          },
+          "confusion_matrix": [
+            [
+              96,
+              4,
+              0,
+              0
+            ],
+            [
+              66,
+              267,
+              0,
+              0
+            ],
+            [
+              96,
+              4,
+              0,
+              0
+            ],
+            [
+              66,
+              267,
+              0,
+              0
+            ]
+          ]
+        },
+        "rule_and_060": {
+          "macro_f1": {
+            "mean": 0.49971,
+            "ci_low": 0.47126,
+            "ci_high": 0.52434
+          },
+          "q2_alert_auroc": {
+            "mean": 0.82177,
+            "ci_low": 0.79201,
+            "ci_high": 0.85123
+          },
+          "tpr_at_fpr_1pct": {
+            "mean": 0.15315,
+            "ci_low": 0.05685,
+            "ci_high": 0.2997
+          },
+          "tpr_at_fpr_5pct": {
+            "mean": 0.54054,
+            "ci_low": 0.31962,
+            "ci_high": 0.63291
+          },
+          "confusion_matrix": [
+            [
+              74,
+              1,
+              22,
+              3
+            ],
+            [
+              5,
+              2,
+              61,
+              265
+            ],
+            [
+              1,
+              0,
+              95,
+              4
+            ],
+            [
+              0,
+              0,
+              66,
+              267
+            ]
+          ]
+        },
+        "ours_supervised": {
+          "macro_f1": {
+            "mean": 0.75043,
+            "ci_low": 0.71433,
+            "ci_high": 0.78267
+          },
+          "q2_alert_auroc": {
+            "mean": 0.87268,
+            "ci_low": 0.84637,
+            "ci_high": 0.89691
+          },
+          "tpr_at_fpr_1pct": {
+            "mean": 0.07808,
+            "ci_low": 0.03517,
+            "ci_high": 0.17235
+          },
+          "tpr_at_fpr_5pct": {
+            "mean": 0.51652,
+            "ci_low": 0.35546,
+            "ci_high": 0.65877
+          },
+          "confusion_matrix": [
+            [
+              79,
+              17,
+              4,
+              0
+            ],
+            [
+              14,
+              259,
+              11,
+              49
+            ],
+            [
+              4,
+              1,
+              70,
+              25
+            ],
+            [
+              3,
+              55,
+              24,
+              251
+            ]
+          ]
+        }
+      },
+      "general_mode_has_ref_0_auroc": 0.96228
+    },
+    "celebdf_cross_interview": {
+      "n_pairs": 966,
+      "methods": {
+        "id_only": {
+          "macro_f1": {
+            "mean": 0.29212,
+            "ci_low": 0.27203,
+            "ci_high": 0.3093
+          },
+          "q2_alert_auroc": {
+            "mean": 0.82541,
+            "ci_low": 0.79666,
+            "ci_high": 0.85321
+          },
+          "tpr_at_fpr_1pct": {
+            "mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0
+          },
+          "tpr_at_fpr_5pct": {
+            "mean": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0
+          },
+          "confusion_matrix": [
+            [
+              78,
+              0,
+              30,
+              0
+            ],
+            [
+              1,
+              0,
+              339,
+              0
+            ],
+            [
+              0,
+              0,
+              178,
+              0
+            ],
+            [
+              0,
+              0,
+              340,
+              0
+            ]
+          ]
+        },
+        "forgery_only": {
+          "macro_f1": {
+            "mean": 0.20801,
+            "ci_low": 0.19075,
+            "ci_high": 0.22374
+          },
+          "q2_alert_auroc": {
+            "mean": 0.6796,
+            "ci_low": 0.64916,
+            "ci_high": 0.71324
+          },
+          "tpr_at_fpr_1pct": {
+            "mean": 0.00294,
+            "ci_low": 0.00286,
+            "ci_high": 0.04413
+          },
+          "tpr_at_fpr_5pct": {
+            "mean": 0.00294,
+            "ci_low": 0.05029,
+            "ci_high": 0.14119
+          },
+          "confusion_matrix": [
+            [
+              105,
+              3,
+              0,
+              0
+            ],
+            [
+              147,
+              193,
+              0,
+              0
+            ],
+            [
+              162,
+              16,
+              0,
+              0
+            ],
+            [
+              147,
+              193,
+              0,
+              0
+            ]
+          ]
+        },
+        "rule_and_060": {
+          "macro_f1": {
+            "mean": 0.45859,
+            "ci_low": 0.43255,
+            "ci_high": 0.48109
+          },
+          "q2_alert_auroc": {
+            "mean": 0.76733,
+            "ci_low": 0.73486,
+            "ci_high": 0.7992
+          },
+          "tpr_at_fpr_1pct": {
+            "mean": 0.44118,
+            "ci_low": 0.34857,
+            "ci_high": 0.52455
+          },
+          "tpr_at_fpr_5pct": {
+            "mean": 0.52941,
+            "ci_low": 0.47283,
+            "ci_high": 0.57847
+          },
+          "confusion_matrix": [
+            [
+              75,
+              3,
+              30,
+              0
+            ],
+            [
+              0,
+              1,
+              147,
+              192
+            ],
+            [
+              0,
+              0,
+              162,
+              16
+            ],
+            [
+              0,
+              0,
+              147,
+              193
+            ]
+          ]
+        },
+        "ours_supervised": {
+          "macro_f1": {
+            "mean": 0.77444,
+            "ci_low": 0.74706,
+            "ci_high": 0.80028
+          },
+          "q2_alert_auroc": {
+            "mean": 0.97934,
+            "ci_low": 0.97157,
+            "ci_high": 0.98667
+          },
+          "tpr_at_fpr_1pct": {
+            "mean": 0.52647,
+            "ci_low": 0.28788,
+            "ci_high": 0.69947
+          },
+          "tpr_at_fpr_5pct": {
+            "mean": 0.87647,
+            "ci_low": 0.79385,
+            "ci_high": 0.94176
+          },
+          "confusion_matrix": [
+            [
+              98,
+              10,
+              0,
+              0
+            ],
+            [
+              49,
+              291,
+              0,
+              0
+            ],
+            [
+              8,
+              1,
+              138,
+              31
+            ],
+            [
+              4,
+              25,
+              73,
+              238
+            ]
+          ]
+        }
+      },
+      "general_mode_has_ref_0_auroc": 0.90269
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "video_path": "data\\FaceForensics++-sample\\manipulated_sequences\\FaceShifter\\c23\\videos\\599_585.mp4",
+  "video_name": "599_585.mp4",
+  "fps": 30.0,
+  "total_frames": 398,
+  "duration_sec": 13.267,
+  "has_ref": true,
+  "operating_mode": "balanced_5pct",
+  "headline_verdict": "⚠️ 检出目标人物肖像侵权风险！ 可疑时间段：00:00.0–00:09.1（9.1s）、00:10.0–00:13.2（3.3s）（最高概率 0.842，倾向：AI 身份替换冒用）。",
+  "verdict_level": "alert",
+  "tracklets": [
+    {
+      "track_id": 1,
+      "state": "TARGET_FORGERY_ALERT",
+      "state_label": "🔴 肖像侵权告警",
+      "has_ref": true,
+      "id_match_prob": 0.9423,
+      "id_cosine_mean": 0.6212,
+      "id_cosine_max": 0.6891,
+      "track_fake_prob": 0.8416,
+      "forgery_subtype": "IDENTITY_SWAP",
+      "abstain_ratio": 0.0427,
+      "peak_frame_idx": 184,
+      "peak_time_sec": 6.133,
+      "peak_prob": 0.8708,
+      "intervals": [
+        {
+          "t_start": 0.0,
+          "t_end": 9.133,
+          "duration": 9.133,
+          "peak_time": 6.133,
+          "peak_prob": 0.8708,
+          "mean_prob": 0.7725,
+          "start_frame": 0,
+          "end_frame": 274,
+          "subtype": "IDENTITY_SWAP"
+        },
+        {
+          "t_start": 9.967,
+          "t_end": 13.233,
+          "duration": 3.267,
+          "peak_time": 12.033,
+          "peak_prob": 0.8203,
+          "mean_prob": 0.7511,
+          "start_frame": 299,
+          "end_frame": 397,
+          "subtype": "IDENTITY_SWAP"
+        }
+      ],
+      "matched_identity": null
+    }
+  ],
+  "annotated_video_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_3\\annotated_balanced_5pct.mp4",
+  "timeline_plot_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_3\\timeline_balanced_5pct.png",
+  "heatmap_image_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_3\\peak_heatmap_pair.png",
+  "report_md_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_3\\report_balanced_5pct.md",
+  "report_html_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_3\\report_balanced_5pct.html",
+  "extra_meta": {},
+  "preset_meta": {
+    "title": "未见算法 FaceShifter (599_585) 新旧对比",
+    "target": "585",
+    "local_video_rel": "data/FaceForensics++-sample/manipulated_sequences/FaceShifter/c23/videos/599_585.mp4"
+  }
+}

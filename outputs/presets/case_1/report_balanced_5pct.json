@@ -1,0 +1,87 @@
+{
+  "video_path": "data\\FaceForensics++-sample\\manipulated_sequences\\Deepfakes\\c23\\videos\\585_599.mp4",
+  "video_name": "585_599.mp4",
+  "fps": 30.0,
+  "total_frames": 359,
+  "duration_sec": 11.967,
+  "has_ref": true,
+  "operating_mode": "balanced_5pct",
+  "headline_verdict": "⚠️ 检出目标人物肖像侵权风险！ 可疑时间段：00:00.0–00:11.9（11.9s）（最高概率 0.934，倾向：AI 身份替换冒用）。",
+  "verdict_level": "alert",
+  "tracklets": [
+    {
+      "track_id": 1,
+      "state": "TARGET_FORGERY_ALERT",
+      "state_label": "🔴 肖像侵权告警",
+      "has_ref": true,
+      "id_match_prob": 0.9578,
+      "id_cosine_mean": 0.4706,
+      "id_cosine_max": 0.5288,
+      "track_fake_prob": 0.9343,
+      "forgery_subtype": "IDENTITY_SWAP",
+      "abstain_ratio": 0.0084,
+      "peak_frame_idx": 260,
+      "peak_time_sec": 8.667,
+      "peak_prob": 0.9362,
+      "intervals": [
+        {
+          "t_start": 0.0,
+          "t_end": 11.933,
+          "duration": 11.933,
+          "peak_time": 8.667,
+          "peak_prob": 0.9362,
+          "mean_prob": 0.9307,
+          "start_frame": 0,
+          "end_frame": 358,
+          "subtype": "IDENTITY_SWAP"
+        }
+      ],
+      "matched_identity": null
+    },
+    {
+      "track_id": 2,
+      "state": "UNRELATED_REAL",
+      "state_label": "⚪ 无关人物",
+      "has_ref": true,
+      "id_match_prob": 0.057,
+      "id_cosine_mean": -0.0722,
+      "id_cosine_max": -0.0315,
+      "track_fake_prob": 0.0539,
+      "forgery_subtype": "REAL",
+      "abstain_ratio": 0.0,
+      "peak_frame_idx": 0,
+      "peak_time_sec": 0.0,
+      "peak_prob": 0.1318,
+      "intervals": [],
+      "matched_identity": null
+    },
+    {
+      "track_id": 3,
+      "state": "UNRELATED_REAL",
+      "state_label": "⚪ 无关人物",
+      "has_ref": true,
+      "id_match_prob": 0.2436,
+      "id_cosine_mean": 0.0616,
+      "id_cosine_max": 0.1741,
+      "track_fake_prob": 0.0861,
+      "forgery_subtype": "REAL",
+      "abstain_ratio": 0.0,
+      "peak_frame_idx": 270,
+      "peak_time_sec": 9.0,
+      "peak_prob": 0.132,
+      "intervals": [],
+      "matched_identity": null
+    }
+  ],
+  "annotated_video_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_1\\annotated_balanced_5pct.mp4",
+  "timeline_plot_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_1\\timeline_balanced_5pct.png",
+  "heatmap_image_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_1\\peak_heatmap_pair.png",
+  "report_md_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_1\\report_balanced_5pct.md",
+  "report_html_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_1\\report_balanced_5pct.html",
+  "extra_meta": {},
+  "preset_meta": {
+    "title": "演播室多人消路人误报 (585_599)",
+    "target": "599",
+    "local_video_rel": "data/FaceForensics++-sample/manipulated_sequences/Deepfakes/c23/videos/585_599.mp4"
+  }
+}

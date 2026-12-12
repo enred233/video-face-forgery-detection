@@ -1,0 +1,660 @@
+{
+  "b4_baseline0": {
+    "label": "Baseline 0 (B4)",
+    "pstats": null,
+    "benchmarks": {
+      "ffpp_test": {
+        "auroc": {
+          "mean": 0.98402,
+          "ci_low": 0.97516,
+          "ci_high": 0.99086
+        },
+        "eer": {
+          "mean": 0.0625,
+          "ci_low": 0.04653,
+          "ci_high": 0.0892
+        },
+        "n": 700
+      },
+      "faceshifter_test": {
+        "auroc": {
+          "mean": 0.6376,
+          "ci_low": 0.56939,
+          "ci_high": 0.70262
+        },
+        "eer": {
+          "mean": 0.37143,
+          "ci_low": 0.32142,
+          "ci_high": 0.43581
+        },
+        "n": 280
+      },
+      "dfd_test10": {
+        "auroc": {
+          "mean": 0.86787,
+          "ci_low": 0.83314,
+          "ci_high": 0.90471
+        },
+        "eer": {
+          "mean": 0.21642,
+          "ci_low": 0.17092,
+          "ci_high": 0.25103
+        },
+        "n": 497
+      },
+      "celebdf_518": {
+        "auroc": {
+          "mean": 0.81624,
+          "ci_low": 0.77773,
+          "ci_high": 0.85305
+        },
+        "eer": {
+          "mean": 0.26438,
+          "ci_low": 0.22608,
+          "ci_high": 0.31519
+        },
+        "n": 518
+      }
+    },
+    "ffpp_by_method": {
+      "Deepfakes": {
+        "auroc": 0.99133,
+        "eer": 0.05714,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "Face2Face": {
+        "auroc": 0.9874,
+        "eer": 0.05714,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "FaceSwap": {
+        "auroc": 0.9927,
+        "eer": 0.025,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "NeuralTextures": {
+        "auroc": 0.96464,
+        "eer": 0.10714,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      }
+    }
+  },
+  "clip_b16_lp": {
+    "label": "CLIP B/16 Linear Probe",
+    "pstats": {
+      "total_params": 85803269,
+      "trainable_params": 3845,
+      "trainable_pct": 0.0045,
+      "vision_total_params": 85799424,
+      "vision_trainable_params": 0,
+      "vision_trainable_pct": 0.0
+    },
+    "benchmarks": {
+      "ffpp_test": {
+        "auroc": {
+          "mean": 0.92008,
+          "ci_low": 0.89632,
+          "ci_high": 0.94203
+        },
+        "eer": {
+          "mean": 0.15714,
+          "ci_low": 0.12089,
+          "ci_high": 0.188
+        },
+        "n": 700
+      },
+      "faceshifter_test": {
+        "auroc": {
+          "mean": 0.8076,
+          "ci_low": 0.75626,
+          "ci_high": 0.85468
+        },
+        "eer": {
+          "mean": 0.28214,
+          "ci_low": 0.22138,
+          "ci_high": 0.32868
+        },
+        "n": 280
+      },
+      "dfd_test10": {
+        "auroc": {
+          "mean": 0.85916,
+          "ci_low": 0.82593,
+          "ci_high": 0.89088
+        },
+        "eer": {
+          "mean": 0.23778,
+          "ci_low": 0.19619,
+          "ci_high": 0.27754
+        },
+        "n": 497
+      },
+      "celebdf_518": {
+        "auroc": {
+          "mean": 0.76231,
+          "ci_low": 0.71658,
+          "ci_high": 0.80504
+        },
+        "eer": {
+          "mean": 0.30891,
+          "ci_low": 0.25729,
+          "ci_high": 0.3573
+        },
+        "n": 518
+      }
+    },
+    "ffpp_by_method": {
+      "Deepfakes": {
+        "auroc": 0.98332,
+        "eer": 0.05714,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "Face2Face": {
+        "auroc": 0.91582,
+        "eer": 0.16429,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "FaceSwap": {
+        "auroc": 0.95908,
+        "eer": 0.125,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "NeuralTextures": {
+        "auroc": 0.82209,
+        "eer": 0.23929,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      }
+    }
+  },
+  "clip_b16_lora1": {
+    "label": "CLIP B/16 LoRA (r=1)",
+    "pstats": {
+      "total_params": 85969157,
+      "trainable_params": 169733,
+      "trainable_pct": 0.1974,
+      "vision_total_params": 85965312,
+      "vision_trainable_params": 165888,
+      "vision_trainable_pct": 0.193
+    },
+    "benchmarks": {
+      "ffpp_test": {
+        "auroc": {
+          "mean": 0.98999,
+          "ci_low": 0.98259,
+          "ci_high": 0.99538
+        },
+        "eer": {
+          "mean": 0.04375,
+          "ci_low": 0.02221,
+          "ci_high": 0.05746
+        },
+        "n": 700
+      },
+      "faceshifter_test": {
+        "auroc": {
+          "mean": 0.79056,
+          "ci_low": 0.73453,
+          "ci_high": 0.84128
+        },
+        "eer": {
+          "mean": 0.30357,
+          "ci_low": 0.24643,
+          "ci_high": 0.3604
+        },
+        "n": 280
+      },
+      "dfd_test10": {
+        "auroc": {
+          "mean": 0.94907,
+          "ci_low": 0.92999,
+          "ci_high": 0.96671
+        },
+        "eer": {
+          "mean": 0.10498,
+          "ci_low": 0.08081,
+          "ci_high": 0.13978
+        },
+        "n": 497
+      },
+      "celebdf_518": {
+        "auroc": {
+          "mean": 0.77295,
+          "ci_low": 0.731,
+          "ci_high": 0.8154
+        },
+        "eer": {
+          "mean": 0.31466,
+          "ci_low": 0.27072,
+          "ci_high": 0.35641
+        },
+        "n": 518
+      }
+    },
+    "ffpp_by_method": {
+      "Deepfakes": {
+        "auroc": 0.99893,
+        "eer": 0.00357,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "Face2Face": {
+        "auroc": 0.99776,
+        "eer": 0.03214,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "FaceSwap": {
+        "auroc": 0.98536,
+        "eer": 0.04286,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "NeuralTextures": {
+        "auroc": 0.97791,
+        "eer": 0.05714,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      }
+    }
+  },
+  "clip_b16_ln": {
+    "label": "CLIP B/16 LN-Tuning",
+    "pstats": {
+      "total_params": 85803269,
+      "trainable_params": 43781,
+      "trainable_pct": 0.051,
+      "vision_total_params": 85799424,
+      "vision_trainable_params": 39936,
+      "vision_trainable_pct": 0.0465
+    },
+    "benchmarks": {
+      "ffpp_test": {
+        "auroc": {
+          "mean": 0.98802,
+          "ci_low": 0.98004,
+          "ci_high": 0.99395
+        },
+        "eer": {
+          "mean": 0.05,
+          "ci_low": 0.0288,
+          "ci_high": 0.07125
+        },
+        "n": 700
+      },
+      "faceshifter_test": {
+        "auroc": {
+          "mean": 0.83107,
+          "ci_low": 0.78346,
+          "ci_high": 0.87353
+        },
+        "eer": {
+          "mean": 0.23929,
+          "ci_low": 0.19282,
+          "ci_high": 0.28936
+        },
+        "n": 280
+      },
+      "dfd_test10": {
+        "auroc": {
+          "mean": 0.96087,
+          "ci_low": 0.94378,
+          "ci_high": 0.97568
+        },
+        "eer": {
+          "mean": 0.08633,
+          "ci_low": 0.05925,
+          "ci_high": 0.11083
+        },
+        "n": 497
+      },
+      "celebdf_518": {
+        "auroc": {
+          "mean": 0.82865,
+          "ci_low": 0.79385,
+          "ci_high": 0.86199
+        },
+        "eer": {
+          "mean": 0.26732,
+          "ci_low": 0.21851,
+          "ci_high": 0.29668
+        },
+        "n": 518
+      }
+    },
+    "ffpp_by_method": {
+      "Deepfakes": {
+        "auroc": 0.99852,
+        "eer": 0.01429,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "Face2Face": {
+        "auroc": 0.99031,
+        "eer": 0.04286,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "FaceSwap": {
+        "auroc": 0.99066,
+        "eer": 0.03571,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "NeuralTextures": {
+        "auroc": 0.9726,
+        "eer": 0.07143,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      }
+    }
+  },
+  "gend_b16_nosym": {
+    "label": "GenD-CLIP B/16 (w/o Sym-Deg)",
+    "pstats": {
+      "total_params": 85803269,
+      "trainable_params": 43781,
+      "trainable_pct": 0.051,
+      "vision_total_params": 85799424,
+      "vision_trainable_params": 39936,
+      "vision_trainable_pct": 0.0465
+    },
+    "benchmarks": {
+      "ffpp_test": {
+        "auroc": {
+          "mean": 0.9871,
+          "ci_low": 0.9797,
+          "ci_high": 0.9927
+        },
+        "eer": {
+          "mean": 0.05804,
+          "ci_low": 0.0339,
+          "ci_high": 0.07568
+        },
+        "n": 700
+      },
+      "faceshifter_test": {
+        "auroc": {
+          "mean": 0.82092,
+          "ci_low": 0.76924,
+          "ci_high": 0.86734
+        },
+        "eer": {
+          "mean": 0.26429,
+          "ci_low": 0.20399,
+          "ci_high": 0.31776
+        },
+        "n": 280
+      },
+      "dfd_test10": {
+        "auroc": {
+          "mean": 0.95514,
+          "ci_low": 0.93669,
+          "ci_high": 0.96991
+        },
+        "eer": {
+          "mean": 0.10092,
+          "ci_low": 0.07441,
+          "ci_high": 0.12819
+        },
+        "n": 497
+      },
+      "celebdf_518": {
+        "auroc": {
+          "mean": 0.81651,
+          "ci_low": 0.77789,
+          "ci_high": 0.85384
+        },
+        "eer": {
+          "mean": 0.25288,
+          "ci_low": 0.21974,
+          "ci_high": 0.30247
+        },
+        "n": 518
+      }
+    },
+    "ffpp_by_method": {
+      "Deepfakes": {
+        "auroc": 0.99806,
+        "eer": 0.02143,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "Face2Face": {
+        "auroc": 0.99235,
+        "eer": 0.03929,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "FaceSwap": {
+        "auroc": 0.99077,
+        "eer": 0.04286,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "NeuralTextures": {
+        "auroc": 0.96724,
+        "eer": 0.09643,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      }
+    }
+  },
+  "gend_b16_sym": {
+    "label": "GenD-CLIP B/16 (+Sym-Deg, Ours)",
+    "pstats": {
+      "total_params": 85803269,
+      "trainable_params": 43781,
+      "trainable_pct": 0.051,
+      "vision_total_params": 85799424,
+      "vision_trainable_params": 39936,
+      "vision_trainable_pct": 0.0465
+    },
+    "benchmarks": {
+      "ffpp_test": {
+        "auroc": {
+          "mean": 0.97052,
+          "ci_low": 0.95734,
+          "ci_high": 0.98095
+        },
+        "eer": {
+          "mean": 0.07679,
+          "ci_low": 0.05473,
+          "ci_high": 0.10261
+        },
+        "n": 700
+      },
+      "faceshifter_test": {
+        "auroc": {
+          "mean": 0.78378,
+          "ci_low": 0.72923,
+          "ci_high": 0.83346
+        },
+        "eer": {
+          "mean": 0.3,
+          "ci_low": 0.25357,
+          "ci_high": 0.36081
+        },
+        "n": 280
+      },
+      "dfd_test10": {
+        "auroc": {
+          "mean": 0.94542,
+          "ci_low": 0.92493,
+          "ci_high": 0.9631
+        },
+        "eer": {
+          "mean": 0.11024,
+          "ci_low": 0.07778,
+          "ci_high": 0.14459
+        },
+        "n": 497
+      },
+      "celebdf_518": {
+        "auroc": {
+          "mean": 0.86898,
+          "ci_low": 0.83628,
+          "ci_high": 0.90209
+        },
+        "eer": {
+          "mean": 0.21409,
+          "ci_low": 0.17364,
+          "ci_high": 0.25861
+        },
+        "n": 518
+      }
+    },
+    "ffpp_by_method": {
+      "Deepfakes": {
+        "auroc": 0.99816,
+        "eer": 0.02143,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "Face2Face": {
+        "auroc": 0.9851,
+        "eer": 0.06071,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "FaceSwap": {
+        "auroc": 0.99082,
+        "eer": 0.01786,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "NeuralTextures": {
+        "auroc": 0.90801,
+        "eer": 0.18214,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      }
+    }
+  },
+  "gend_l14_sym": {
+    "label": "GenD-CLIP L/14 (+Sym-Deg, Ours)",
+    "pstats": {
+      "total_params": 303184901,
+      "trainable_params": 107525,
+      "trainable_pct": 0.0355,
+      "vision_total_params": 303179776,
+      "vision_trainable_params": 102400,
+      "vision_trainable_pct": 0.0338
+    },
+    "benchmarks": {
+      "ffpp_test": {
+        "auroc": {
+          "mean": 0.98429,
+          "ci_low": 0.97545,
+          "ci_high": 0.99122
+        },
+        "eer": {
+          "mean": 0.04286,
+          "ci_low": 0.02724,
+          "ci_high": 0.07539
+        },
+        "n": 700
+      },
+      "faceshifter_test": {
+        "auroc": {
+          "mean": 0.8624,
+          "ci_low": 0.82006,
+          "ci_high": 0.90348
+        },
+        "eer": {
+          "mean": 0.22143,
+          "ci_low": 0.17105,
+          "ci_high": 0.2714
+        },
+        "n": 280
+      },
+      "dfd_test10": {
+        "auroc": {
+          "mean": 0.96447,
+          "ci_low": 0.9482,
+          "ci_high": 0.97846
+        },
+        "eer": {
+          "mean": 0.07971,
+          "ci_low": 0.05759,
+          "ci_high": 0.10916
+        },
+        "n": 497
+      },
+      "celebdf_518": {
+        "auroc": {
+          "mean": 0.94892,
+          "ci_low": 0.93281,
+          "ci_high": 0.96495
+        },
+        "eer": {
+          "mean": 0.1467,
+          "ci_low": 0.10402,
+          "ci_high": 0.17343
+        },
+        "n": 518
+      }
+    },
+    "ffpp_by_method": {
+      "Deepfakes": {
+        "auroc": 0.99842,
+        "eer": 0.03571,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "Face2Face": {
+        "auroc": 0.9926,
+        "eer": 0.03571,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "FaceSwap": {
+        "auroc": 0.98776,
+        "eer": 0.01429,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      },
+      "NeuralTextures": {
+        "auroc": 0.95837,
+        "eer": 0.09643,
+        "n": 280,
+        "n_pos": 140,
+        "n_neg": 140
+      }
+    }
+  }
+}

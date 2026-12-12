@@ -19,3 +19,27 @@ __pycache__/
 /outputs/yunet_ffpp_sample/README.md
 /outputs/yunet_b4_ffpp/README.md
 /data/OpenForensics/readme.txt
+
+# Pytest cache & temporary files
+.pytest_cache/
+*.tmp
+
+# Local preset media & feature caches containing third-party face imagery (keep locally, never push to public GitHub)
+/outputs/presets/*.mp4
+/outputs/presets/**/*.mp4
+/outputs/presets/*.jpg
+/outputs/presets/**/*.jpg
+/outputs/presets/*.png
+/outputs/presets/**/*.png
+/outputs/presets/*.npz
+/outputs/presets/**/*.npz
+/outputs/presets/*.html
+/outputs/presets/**/*.html
+
+# Tab-2 1:N attribution portrait gallery (local photos kept on eve, excluded from git)
+/gallery/*
+!/gallery/README.md
+
+# Large external ONNX weights (>50MB); keep original lightweight YuNet ONNX tracked
+*.onnx
+!/models/yunet/face_detection_yunet_2023mar.onnx

@@ -1,0 +1,98 @@
+{
+  "results": [
+    {
+      "method": "GenD-CLIP 单帧 (无平滑)",
+      "ap_tiou_0_30": 74.91,
+      "ap_tiou_0_50": 65.36,
+      "ap_tiou_0_75": 52.82,
+      "frame_f1": 72.71,
+      "real_flips_per_min": 40.44,
+      "real_frame_fpr": 6.7,
+      "bg_fpr": 13.62,
+      "n_spliced": 115,
+      "n_pure_real": 140,
+      "n_bg_tracks": 157
+    },
+    {
+      "method": "GenD-CLIP + EMA 平滑",
+      "ap_tiou_0_30": 82.89,
+      "ap_tiou_0_50": 72.25,
+      "ap_tiou_0_75": 47.13,
+      "frame_f1": 74.76,
+      "real_flips_per_min": 7.84,
+      "real_frame_fpr": 4.25,
+      "bg_fpr": 12.9,
+      "n_spliced": 115,
+      "n_pure_real": 140,
+      "n_bg_tracks": 157
+    },
+    {
+      "method": "TrackTempoNet-BiGRU (Ours)",
+      "ap_tiou_0_30": 81.55,
+      "ap_tiou_0_50": 67.56,
+      "ap_tiou_0_75": 60.88,
+      "frame_f1": 80.0,
+      "real_flips_per_min": 1.48,
+      "real_frame_fpr": 4.02,
+      "bg_fpr": 5.91,
+      "n_spliced": 115,
+      "n_pure_real": 140,
+      "n_bg_tracks": 157
+    },
+    {
+      "method": "TrackTempoNet-1D-TCN",
+      "ap_tiou_0_30": 80.16,
+      "ap_tiou_0_50": 68.83,
+      "ap_tiou_0_75": 59.34,
+      "frame_f1": 82.59,
+      "real_flips_per_min": 3.55,
+      "real_frame_fpr": 3.41,
+      "bg_fpr": 6.09,
+      "n_spliced": 115,
+      "n_pure_real": 140,
+      "n_bg_tracks": 157
+    },
+    {
+      "method": "TrackTempoNet-Transformer",
+      "ap_tiou_0_30": 82.06,
+      "ap_tiou_0_50": 66.55,
+      "ap_tiou_0_75": 60.61,
+      "frame_f1": 81.12,
+      "real_flips_per_min": 21.6,
+      "real_frame_fpr": 4.87,
+      "bg_fpr": 7.17,
+      "n_spliced": 115,
+      "n_pure_real": 140,
+      "n_bg_tracks": 157
+    },
+    {
+      "method": "BiGRU (w/o 画质门控 q_t)",
+      "ap_tiou_0_30": 79.99,
+      "ap_tiou_0_50": 63.64,
+      "ap_tiou_0_75": 55.13,
+      "frame_f1": 80.81,
+      "real_flips_per_min": 4.46,
+      "real_frame_fpr": 3.67,
+      "bg_fpr": 7.07,
+      "n_spliced": 115,
+      "n_pure_real": 140,
+      "n_bg_tracks": 157
+    },
+    {
+      "method": "BiGRU (w/o 帧间差分)",
+      "ap_tiou_0_30": 81.71,
+      "ap_tiou_0_50": 65.87,
+      "ap_tiou_0_75": 54.68,
+      "frame_f1": 80.29,
+      "real_flips_per_min": 7.16,
+      "real_frame_fpr": 5.66,
+      "bg_fpr": 8.81,
+      "n_spliced": 115,
+      "n_pure_real": 140,
+      "n_bg_tracks": 157
+    }
+  ],
+  "baseline0_sample_reference": {
+    "sample_original_flips_per_min": 169.89
+  }
+}

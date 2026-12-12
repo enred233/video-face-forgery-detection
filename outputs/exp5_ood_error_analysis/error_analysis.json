@@ -1,0 +1,282 @@
+{
+  "by_category": {
+    "original": {
+      "n": 140,
+      "errors": 13,
+      "fp": 13,
+      "fn": 0,
+      "mean_score": 0.1819,
+      "error_rate_pct": 9.29
+    },
+    "Deepfakes": {
+      "n": 140,
+      "errors": 1,
+      "fp": 1,
+      "fn": 0,
+      "mean_score": 0.9476,
+      "error_rate_pct": 0.71
+    },
+    "Face2Face": {
+      "n": 140,
+      "errors": 6,
+      "fp": 1,
+      "fn": 5,
+      "mean_score": 0.8805,
+      "error_rate_pct": 4.29
+    },
+    "FaceSwap": {
+      "n": 140,
+      "errors": 4,
+      "fp": 1,
+      "fn": 3,
+      "mean_score": 0.9328,
+      "error_rate_pct": 2.86
+    },
+    "NeuralTextures": {
+      "n": 140,
+      "errors": 30,
+      "fp": 0,
+      "fn": 30,
+      "mean_score": 0.7293,
+      "error_rate_pct": 21.43
+    },
+    "FaceShifter": {
+      "n": 140,
+      "errors": 81,
+      "fp": 1,
+      "fn": 80,
+      "mean_score": 0.4405,
+      "error_rate_pct": 57.86
+    },
+    "CelebDF_real": {
+      "n": 178,
+      "errors": 28,
+      "fp": 28,
+      "fn": 0,
+      "mean_score": 0.2382,
+      "error_rate_pct": 15.73
+    },
+    "CelebDF_fake": {
+      "n": 340,
+      "errors": 92,
+      "fp": 0,
+      "fn": 92,
+      "mean_score": 0.703,
+      "error_rate_pct": 27.06
+    }
+  },
+  "hardest_false_negatives": [
+    {
+      "dataset": "ffpp",
+      "method": "FaceShifter",
+      "video_id": "ffpp_FaceShifter_661_670",
+      "y_true": 1,
+      "pred": 0,
+      "score": 0.0764,
+      "error": 0.9236,
+      "min_side_px": 109.9,
+      "sharpness": 0.439,
+      "yaw_asym": 0.042,
+      "is_misclassified": true
+    },
+    {
+      "dataset": "ffpp",
+      "method": "FaceShifter",
+      "video_id": "ffpp_FaceShifter_388_308",
+      "y_true": 1,
+      "pred": 0,
+      "score": 0.0769,
+      "error": 0.9231,
+      "min_side_px": 125.8,
+      "sharpness": 0.416,
+      "yaw_asym": 0.054,
+      "is_misclassified": true
+    },
+    {
+      "dataset": "ffpp",
+      "method": "FaceShifter",
+      "video_id": "ffpp_FaceShifter_707_705",
+      "y_true": 1,
+      "pred": 0,
+      "score": 0.0778,
+      "error": 0.9222,
+      "min_side_px": 110.5,
+      "sharpness": 0.519,
+      "yaw_asym": 0.047,
+      "is_misclassified": true
+    },
+    {
+      "dataset": "ffpp",
+      "method": "FaceShifter",
+      "video_id": "ffpp_FaceShifter_358_380",
+      "y_true": 1,
+      "pred": 0,
+      "score": 0.0794,
+      "error": 0.9206,
+      "min_side_px": 120.5,
+      "sharpness": 0.48,
+      "yaw_asym": 0.039,
+      "is_misclassified": true
+    },
+    {
+      "dataset": "ffpp",
+      "method": "FaceShifter",
+      "video_id": "ffpp_FaceShifter_000_003",
+      "y_true": 1,
+      "pred": 0,
+      "score": 0.0802,
+      "error": 0.9198,
+      "min_side_px": 100.8,
+      "sharpness": 0.619,
+      "yaw_asym": 0.047,
+      "is_misclassified": true
+    },
+    {
+      "dataset": "ffpp",
+      "method": "FaceShifter",
+      "video_id": "ffpp_FaceShifter_924_917",
+      "y_true": 1,
+      "pred": 0,
+      "score": 0.0803,
+      "error": 0.9197,
+      "min_side_px": 97.6,
+      "sharpness": 0.514,
+      "yaw_asym": 0.063,
+      "is_misclassified": true
+    },
+    {
+      "dataset": "ffpp",
+      "method": "FaceShifter",
+      "video_id": "ffpp_FaceShifter_012_026",
+      "y_true": 1,
+      "pred": 0,
+      "score": 0.0807,
+      "error": 0.9193,
+      "min_side_px": 86.6,
+      "sharpness": 0.39,
+      "yaw_asym": 0.157,
+      "is_misclassified": true
+    },
+    {
+      "dataset": "ffpp",
+      "method": "FaceShifter",
+      "video_id": "ffpp_FaceShifter_949_868",
+      "y_true": 1,
+      "pred": 0,
+      "score": 0.0811,
+      "error": 0.9189,
+      "min_side_px": 106.6,
+      "sharpness": 0.464,
+      "yaw_asym": 0.079,
+      "is_misclassified": true
+    }
+  ],
+  "hardest_false_positives": [
+    {
+      "dataset": "celebdf",
+      "method": "CelebDF_real",
+      "video_id": "celeb_test_00279",
+      "y_true": 0,
+      "pred": 1,
+      "score": 0.9502,
+      "error": 0.9502,
+      "min_side_px": 78.0,
+      "sharpness": 0.317,
+      "yaw_asym": 0.198,
+      "is_misclassified": true
+    },
+    {
+      "dataset": "celebdf",
+      "method": "CelebDF_real",
+      "video_id": "celeb_test_00119",
+      "y_true": 0,
+      "pred": 1,
+      "score": 0.9455,
+      "error": 0.9455,
+      "min_side_px": 110.7,
+      "sharpness": 0.467,
+      "yaw_asym": 0.23,
+      "is_misclassified": true
+    },
+    {
+      "dataset": "ffpp",
+      "method": "original",
+      "video_id": "ffpp_original_507",
+      "y_true": 0,
+      "pred": 1,
+      "score": 0.9445,
+      "error": 0.9445,
+      "min_side_px": 500.3,
+      "sharpness": 0.644,
+      "yaw_asym": 0.049,
+      "is_misclassified": true
+    },
+    {
+      "dataset": "celebdf",
+      "method": "CelebDF_real",
+      "video_id": "celeb_test_00168",
+      "y_true": 0,
+      "pred": 1,
+      "score": 0.9424,
+      "error": 0.9424,
+      "min_side_px": 94.5,
+      "sharpness": 0.473,
+      "yaw_asym": 0.051,
+      "is_misclassified": true
+    },
+    {
+      "dataset": "ffpp",
+      "method": "original",
+      "video_id": "ffpp_original_479",
+      "y_true": 0,
+      "pred": 1,
+      "score": 0.9322,
+      "error": 0.9322,
+      "min_side_px": 420.3,
+      "sharpness": 0.701,
+      "yaw_asym": 0.079,
+      "is_misclassified": true
+    },
+    {
+      "dataset": "celebdf",
+      "method": "CelebDF_real",
+      "video_id": "celeb_test_id31_0004",
+      "y_true": 0,
+      "pred": 1,
+      "score": 0.9171,
+      "error": 0.9171,
+      "min_side_px": 137.1,
+      "sharpness": 0.434,
+      "yaw_asym": 0.094,
+      "is_misclassified": true
+    },
+    {
+      "dataset": "celebdf",
+      "method": "CelebDF_real",
+      "video_id": "celeb_test_00267",
+      "y_true": 0,
+      "pred": 1,
+      "score": 0.911,
+      "error": 0.911,
+      "min_side_px": 75.6,
+      "sharpness": 0.5,
+      "yaw_asym": 0.076,
+      "is_misclassified": true
+    },
+    {
+      "dataset": "ffpp",
+      "method": "original",
+      "video_id": "ffpp_original_683",
+      "y_true": 0,
+      "pred": 1,
+      "score": 0.9103,
+      "error": 0.9103,
+      "min_side_px": 455.2,
+      "sharpness": 0.702,
+      "yaw_asym": 0.186,
+      "is_misclassified": true
+    }
+  ],
+  "total_evaluated": 1358,
+  "total_misclassified": 255
+}

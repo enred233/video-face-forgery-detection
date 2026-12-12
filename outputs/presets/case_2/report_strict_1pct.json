@@ -1,0 +1,74 @@
+{
+  "video_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_2\\source.mp4",
+  "video_name": "source.mp4",
+  "fps": 25.0,
+  "total_frames": 1053,
+  "duration_sec": 42.12,
+  "has_ref": false,
+  "operating_mode": "strict_1pct",
+  "headline_verdict": "⚠️ 检出 AI 人脸伪造风险！ 可疑时间段：00:08.6–00:11.0（2.4s）（最高概率 0.926，倾向：AI 身份替换冒用）。",
+  "verdict_level": "alert",
+  "tracklets": [
+    {
+      "track_id": 1,
+      "state": "TARGET_FORGERY_ALERT",
+      "state_label": "🔴 AI伪造告警",
+      "has_ref": false,
+      "id_match_prob": 0.0,
+      "id_cosine_mean": 0.0,
+      "id_cosine_max": 0.0,
+      "track_fake_prob": 0.9264,
+      "forgery_subtype": "IDENTITY_SWAP",
+      "abstain_ratio": 0.0,
+      "peak_frame_idx": 231,
+      "peak_time_sec": 9.24,
+      "peak_prob": 0.9606,
+      "intervals": [
+        {
+          "t_start": 8.64,
+          "t_end": 11.04,
+          "duration": 2.4,
+          "peak_time": 9.24,
+          "peak_prob": 0.9606,
+          "mean_prob": 0.9264,
+          "start_frame": 216,
+          "end_frame": 276,
+          "subtype": "IDENTITY_SWAP"
+        }
+      ],
+      "matched_identity": null
+    },
+    {
+      "track_id": 2,
+      "state": "LOW_QUALITY_SKIP",
+      "state_label": "⚪ 低清免判",
+      "has_ref": false,
+      "id_match_prob": 0.0,
+      "id_cosine_mean": 0.0,
+      "id_cosine_max": 0.0,
+      "track_fake_prob": 0.0976,
+      "forgery_subtype": "REAL",
+      "abstain_ratio": 1.0,
+      "peak_frame_idx": 42,
+      "peak_time_sec": 1.68,
+      "peak_prob": 0.1465,
+      "intervals": [],
+      "matched_identity": null
+    }
+  ],
+  "annotated_video_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_2\\annotated_strict_1pct.mp4",
+  "timeline_plot_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_2\\timeline_strict_1pct.png",
+  "heatmap_image_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_2\\peak_heatmap_pair.png",
+  "report_md_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_2\\report_strict_1pct.md",
+  "report_html_path": "D:\\evado_onedrive\\OneDrive\\Desktop\\仓库\\video-face-forgery-detection\\outputs\\presets\\case_2\\report_strict_1pct.html",
+  "extra_meta": {},
+  "preset_meta": {
+    "title": "20秒真视频局部换脸混剪定位（通用无参考照模式）",
+    "use_ref": false,
+    "target": "494",
+    "gt_t_start": 8.6,
+    "gt_t_end": 11.04,
+    "method": "Deepfakes",
+    "local_video_rel": "outputs/presets/case_2/source.mp4"
+  }
+}
