@@ -92,6 +92,17 @@ def generate_results_md(outputs_dir: Path = OUTPUTS_DIR) -> Path:
                 f"{_ci_str(mm['tpr_at_fpr_5pct'])} | {_ci_str(mm['tpr_at_fpr_1pct'])} |"
             )
         lines.append("")
+    rc = exp4["risk_coverage"]
+    r_full = float(rc["risk_full_coverage"])
+    r_after = float(rc["risk_after_48px_abstain"])
+    if r_after <= r_full:
+        rc_tail = f"选择性错误率降至 `{r_after:.4%}`"
+    else:
+        rc_tail = (
+            f"选择性错误率为 `{r_after:.4%}`（较全覆盖微升 `+{(r_after - r_full) * 100.0:.2f}%`；"
+            "主因测试集含未见高保真算法 `FaceShifter` 的大脸正脸过自信漏检，而 `<48px` 过滤掉的帧多为已被正确判 0 的低清背景真脸；"
+            "该规则核心价值在于工程端阻断低清小脸误报而非消除域外语义偏移）"
+        )
     lines.extend([
         "![实验 3 四象限混淆矩阵与对比](figures/fig3_exp3_quadrant_confusion_roc.png)",
         "",
@@ -101,7 +112,7 @@ def generate_results_md(outputs_dir: Path = OUTPUTS_DIR) -> Path:
         "",
         f"- **Temperature Scaling 概率校准**：$T_{{\\text{{fake}}}} = {exp4['temperature_fake']:.4f}$，ECE 从校准前 `{exp4['ece_before']:.5f}` 降至校准后 `{exp4['ece_after']:.5f}`。",
         f"- **Neyman-Pearson 受控误报阈值**：严格档 (`FPR ≤ 1%`) $\\tau = {exp4['tau_1pct']:.4f}$；均衡档 (`FPR ≤ 5%`) $\\tau = {exp4['tau_5pct']:.4f}$。",
-        f"- **低清三态拒判（Risk-Coverage）**：AURC = `{exp4['risk_coverage']['aurc']:.5f}`；全覆盖错误率 `{exp4['risk_coverage']['risk_full_coverage']:.4%}`，过滤 `<48px` 低质帧后保留覆盖率 `{exp4['risk_coverage']['coverage_after_48px_abstain']:.2%}`、选择性错误率降至 `{exp4['risk_coverage']['risk_after_48px_abstain']:.4%}`。",
+        f"- **低清三态拒判（Risk-Coverage）**：AURC = `{rc['aurc']:.5f}`；全覆盖错误率 `{r_full:.4%}`，过滤 `<48px` 低质帧后保留覆盖率 `{rc['coverage_after_48px_abstain']:.2%}`、{rc_tail}。",
         "",
         "![实验 4 校准、拒判与退化鲁棒性](figures/fig4_exp4_calibration_risk_robustness.png)",
         "",

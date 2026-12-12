@@ -14,10 +14,19 @@ import torch
 from src.calibration.calibrator import CalibrationParams
 from src.calibration.decision import classify_tracklet_decision, summarize_video_verdict
 from src.config import CALIBRATION_PARAMS_PATH, DATA_SAMPLE_DIR, PRESETS_DIR, TRACK_TEMPO_MODELS_DIR
+from src.env_config import PROJECT_ROOT
 from src.models.track_tempo import TrackTempoNet
 from src.perception.arcface import ArcFaceEmbedder, compute_identity_signals, l2_normalize
 from src.render import export_verification_report, render_annotated_video, render_timeline_comparison_plot
 from src.schemas import BusinessState, TrackletFeatures
+
+
+def _to_portable_path(path: Path) -> str:
+    """Convert path under PROJECT_ROOT to a portable POSIX relative string."""
+    try:
+        return path.resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
+    except ValueError:
+        return str(path)
 
 
 def _load_30fps_npz(npz_path: Path) -> tuple[list[TrackletFeatures], np.ndarray, np.ndarray, dict[str, Any]]:
@@ -172,16 +181,16 @@ def render_all_presets(
                 baseline_b4_probs=b4_p,
                 title=f"{info['title']} — 时间轴风险对比",
             )
-            report.annotated_video_path = str(ann_mp4)
-            report.timeline_plot_path = str(tl_png)
-            report.heatmap_image_path = str(hm_pair_path) if hm_pair_path.is_file() else None
+            report.annotated_video_path = _to_portable_path(ann_mp4)
+            report.timeline_plot_path = _to_portable_path(tl_png)
+            report.heatmap_image_path = _to_portable_path(hm_pair_path) if hm_pair_path.is_file() else None
             md_p, html_p = export_verification_report(
                 report,
                 case_dir / f"report_{mode}.md",
                 case_dir / f"report_{mode}.html",
             )
-            report.report_md_path = str(md_p)
-            report.report_html_path = str(html_p)
+            report.report_md_path = _to_portable_path(md_p)
+            report.report_html_path = _to_portable_path(html_p)
             d_dict = report.to_dict()
             d_dict["preset_meta"] = info
             (case_dir / f"report_{mode}.json").write_text(

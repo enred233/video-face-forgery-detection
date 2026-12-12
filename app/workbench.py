@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 from typing import Any, Optional
 
-from src.env_config import configure_environment
+from src.env_config import PROJECT_ROOT, configure_environment
 
 configure_environment()
 for _npk in ("NO_PROXY", "no_proxy"):
@@ -69,6 +69,29 @@ def _format_verdict_card(report_dict: dict[str, Any]) -> str:
     """
 
 
+def _resolve_preset_file(
+    case_dir: Path,
+    raw_path: Optional[str],
+    fallback_name: Optional[str] = None,
+) -> Optional[str]:
+    """Resolve preset output paths across machines (supports relative & relocated paths)."""
+    if raw_path:
+        p = Path(raw_path)
+        if p.is_file():
+            return str(p)
+        rel_p = PROJECT_ROOT / raw_path.replace("\\", "/")
+        if rel_p.is_file():
+            return str(rel_p)
+        by_name = case_dir / Path(raw_path.replace("\\", "/")).name
+        if by_name.is_file():
+            return str(by_name)
+    if fallback_name:
+        fb = case_dir / fallback_name
+        if fb.is_file():
+            return str(fb)
+    return None
+
+
 def load_preset_case(case_key: str, mode_choice: str):
     """Instant (<0.5s) load of pre-rendered defense preset outputs."""
     mode = "strict_1pct" if "1%" in mode_choice else "balanced_5pct"
@@ -82,12 +105,12 @@ def load_preset_case(case_key: str, mode_choice: str):
     data = json.loads(report_json.read_text(encoding="utf-8"))
     verdict_html = _format_verdict_card(data)
     return (
-        data.get("annotated_video_path"),
+        _resolve_preset_file(case_dir, data.get("annotated_video_path"), f"annotated_{mode}.mp4"),
         verdict_html,
-        data.get("timeline_plot_path"),
-        data.get("heatmap_image_path"),
-        data.get("report_md_path"),
-        data.get("report_html_path"),
+        _resolve_preset_file(case_dir, data.get("timeline_plot_path"), f"timeline_{mode}.png"),
+        _resolve_preset_file(case_dir, data.get("heatmap_image_path"), "peak_heatmap_pair.png"),
+        _resolve_preset_file(case_dir, data.get("report_md_path"), f"report_{mode}.md"),
+        _resolve_preset_file(case_dir, data.get("report_html_path"), f"report_{mode}.html"),
     )
 
 

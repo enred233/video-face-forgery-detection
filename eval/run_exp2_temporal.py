@@ -223,7 +223,7 @@ def run_exp2(npz_root: Path, calib_path: Path, out_dir: Path, fig_dir: Path) -> 
     ax1.invert_yaxis()
     ax1.set_xlim(0, 108)
     ax1.set_xlabel("准确率 / 定位精度 (%)")
-    ax1.set_title("(a) 局部混剪时段定位精度 (FF++ Test 140段)")
+    ax1.set_title(f"(a) 局部混剪时段定位精度 (FF++ Test {len(spliced_test)}段)")
     ax1.legend(loc="lower right", fontsize=8.5)
     for yi, (a, f) in enumerate(zip(ap05s, f1s)):
         ax1.text(a + 1, yi - 0.18, f"{a:.1f}", va="center", fontsize=8)

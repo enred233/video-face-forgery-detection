@@ -43,3 +43,6 @@ __pycache__/
 # Large external ONNX weights (>50MB); keep original lightweight YuNet ONNX tracked
 *.onnx
 !/models/yunet/face_detection_yunet_2023mar.onnx
+
+# Gradio live inference temporary outputs
+/outputs/live_runs/

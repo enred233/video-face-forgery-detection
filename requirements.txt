@@ -1,0 +1,31 @@
+# FaceGuard (Video Face Forgery Detection) - Python Dependencies
+# Recommended: Python 3.10 or 3.11
+# Optional system tool: ffmpeg (for H.264 browser-compatible annotated video output)
+
+# --- Core Deep Learning ---
+torch>=2.1.0
+torchvision>=0.16.0
+transformers>=4.40.0
+huggingface-hub>=0.23.0
+safetensors>=0.4.0
+efficientnet-pytorch>=0.7.1
+
+# --- Vision & ONNX Inference ---
+numpy>=1.24.0
+opencv-python-headless>=4.9.0
+pillow>=10.0.0
+onnx>=1.16.0
+onnxruntime>=1.18.0
+
+# --- Data, Metrics & Scientific Plotting ---
+scipy>=1.11.0
+scikit-learn>=1.4.0
+pandas>=2.1.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+
+# --- Web Workbench & Utilities ---
+gradio>=5.0.0
+requests>=2.31.0
+tqdm>=4.66.0
+pytest>=8.0.0
