@@ -24,6 +24,111 @@ from train.train_track_tempo import _load_track_from_npz, build_local_track_inde
 
 
 @torch.inference_mode()
+def fit_temporal_variant_calibration(
+    model: TrackTempoNet,
+    npz_root: Path,
+    index_data: dict[str, Any] | None = None,
+    hysteresis_low_ratio: float = 0.65,
+) -> dict[str, float]:
+    """Independently fit validation-set Temperature Scaling and Neyman-Pearson 1%/5% FPR thresholds for any TrackTempoNet variant."""
+    if index_data is None:
+        index_data = build_local_track_index(npz_root)
+    model.eval()
+
+    frame_logits_all, frame_labels_all, neg_track_probs = [], [], []
+    for it in index_data["spliced_val_items"]:
+        trk = _load_track_from_npz(it["npz_path"], it["tid"])
+        meta = it["spliced_meta"]
+        ts = trk["timestamps"]
+        y_f = ((ts >= meta.get("t_start", 0.0)) & (ts <= meta.get("t_end", 0.0))).astype(np.float32)
+        T = len(ts)
+        id_f = np.zeros((1, T, 4), dtype=np.float32)
+        id_f[0, :, 3] = trk["id_jitter"]
+        out = model(
+            torch.from_numpy(trk["z_cls"][None, ...]),
+            torch.from_numpy(trk["logits_bin"][None, ...]),
+            torch.from_numpy(trk["logits_type"][None, ...]),
+            torch.from_numpy(trk["q_t"][None, ...]),
+            torch.from_numpy(id_f),
+        )
+        frame_logits_all.append(out["frame_logits"][0].numpy())
+        frame_labels_all.append(y_f)
+
+    idx_records = json.loads((npz_root / "track_index.json").read_text(encoding="utf-8"))
+    for r in idx_records:
+        if r["dataset"] == "ffpp" and r["split"] == "val":
+            npz_p = npz_root / r["track_npz"]
+            if not npz_p.is_file():
+                continue
+            with np.load(npz_p, allow_pickle=False) as d:
+                tids = [int(x) for x in d["track_ids"]]
+            for tid in tids:
+                trk = _load_track_from_npz(npz_p, tid)
+                is_fg = float(trk["is_fg"].mean()) >= 0.5
+                y_val = 1.0 if (r["method"] != "original" and is_fg) else 0.0
+                T = len(trk["z_cls"])
+                id_f = np.zeros((1, T, 4), dtype=np.float32)
+                id_f[0, :, 3] = trk["id_jitter"]
+                out = model(
+                    torch.from_numpy(trk["z_cls"][None, ...]),
+                    torch.from_numpy(trk["logits_bin"][None, ...]),
+                    torch.from_numpy(trk["logits_type"][None, ...]),
+                    torch.from_numpy(trk["q_t"][None, ...]),
+                    torch.from_numpy(id_f),
+                )
+                fl = out["frame_logits"][0].numpy()
+                frame_logits_all.append(fl)
+                frame_labels_all.append(np.full((T,), y_val, dtype=np.float32))
+                if y_val == 0.0:
+                    neg_track_probs.append(fl)
+
+    val_actors = sorted(index_data["dfd_val_refs"].keys())
+    for it in index_data["dfd_val_items"]:
+        trk = _load_track_from_npz(it["npz_path"], it["tid"])
+        ta = it["target_actor"]
+        if ta not in index_data["dfd_val_refs"] or len(val_actors) < 2:
+            continue
+        e_seq = trk.get("e_t", np.repeat(trk["e_mean"][None, :], len(trk["z_cls"]), axis=0))
+        y_val = 1.0 if it["is_fake"] else 0.0
+        same_cands = [r for r in index_data["dfd_val_refs"][ta] if r["scene"] != it["scene"]]
+        if same_cands:
+            ref_trk = _load_track_from_npz(same_cands[0]["npz_path"], same_cands[0]["tid"])
+            id_f = compute_identity_signals(e_seq, ref_trk["e_mean"][None, :])
+            out = model(
+                torch.from_numpy(trk["z_cls"][None, ...]),
+                torch.from_numpy(trk["logits_bin"][None, ...]),
+                torch.from_numpy(trk["logits_type"][None, ...]),
+                torch.from_numpy(trk["q_t"][None, ...]),
+                torch.from_numpy(id_f[None, ...]),
+            )
+            fl = out["frame_logits"][0].numpy()
+            frame_logits_all.append(fl)
+            frame_labels_all.append(np.full((len(trk["z_cls"]),), y_val, dtype=np.float32))
+            if y_val == 0.0:
+                neg_track_probs.append(fl)
+
+    z_fake = np.concatenate(frame_logits_all)
+    y_fake = np.concatenate(frame_labels_all)
+    ts_fake = fit_temperature_scaling(z_fake, y_fake)
+    temp_fake = float(ts_fake["temperature"])
+
+    neg_track_scores = []
+    for neg_fl in neg_track_probs:
+        p = sigmoid_np(neg_fl / max(temp_fake, 1e-4))
+        k = max(1, int(np.ceil(0.20 * len(p))))
+        neg_track_scores.append(float(np.sort(p)[-k:].mean()))
+    neg_arr = np.asarray(neg_track_scores, dtype=np.float64)
+    tau_1pct = round(float(fit_neyman_pearson_threshold(neg_arr, 0.01)), 4)
+    tau_5pct = round(float(fit_neyman_pearson_threshold(neg_arr, 0.05)), 4)
+    return {
+        "temp_fake": round(temp_fake, 5),
+        "tau_high_1pct": tau_1pct,
+        "tau_high_5pct": tau_5pct,
+        "tau_low_5pct": round(tau_5pct * hysteresis_low_ratio, 4),
+    }
+
+
+@torch.inference_mode()
 def calibrate_from_validation(
     ckpt_path: Path,
     npz_root: Path,

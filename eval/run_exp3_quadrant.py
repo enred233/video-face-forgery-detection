@@ -16,7 +16,7 @@ from sklearn.metrics import confusion_matrix, roc_auc_score
 from data_tools.splits import DFD_TEST_ACTORS, parse_celebdf_relpath, parse_dfd_filename
 from eval.metrics_utils import bootstrap_ci, bootstrap_macro_f1, compute_tpr_at_fpr
 from eval.plot_style import setup_plot_style
-from src.calibration.calibrator import CalibrationParams, sigmoid_np
+from src.calibration.calibrator import CalibrationParams, sigmoid_np, softmax_binary_fake_prob, top_k_mean_prob
 from src.config import CACHE_ROOT, CALIBRATION_PARAMS_PATH, OUTPUTS_DIR, TRACK_TEMPO_MODELS_DIR
 from src.models.track_tempo import TrackTempoNet
 from src.perception.arcface import compute_identity_signals
@@ -112,6 +112,10 @@ def _evaluate_pairs_suite(pairs: list[dict], model: TrackTempoNet, calib: Calibr
     # Also evaluate general no-ref mode (has_ref=0) binary forgery AUROC on same queries
     noref_true, noref_scores = [], []
 
+    # Track per-pair continuous ours_id_p and ours_fake_p for tau_id sensitivity sweep
+    ours_id_probs: list[float] = []
+    ours_fake_probs: list[float] = []
+
     tau_high, _ = calib.get_thresholds("balanced_5pct")
 
     for p in pairs:
@@ -121,10 +125,7 @@ def _evaluate_pairs_suite(pairs: list[dict], model: TrackTempoNet, calib: Calibr
         id_feats = compute_identity_signals(e_seq, r_trk["e_mean"][None, :])
 
         # Static GenD forgery score
-        lb = q_trk["logits_bin"].astype(np.float64)
-        lb = lb - lb.max(axis=-1, keepdims=True)
-        ex = np.exp(lb)
-        raw_fake_p = float((ex[:, 1] / np.maximum(ex.sum(axis=-1), 1e-8)).mean())
+        raw_fake_p = float(softmax_binary_fake_prob(q_trk["logits_bin"]).mean())
         id_cos_mean = float(id_feats[:, 0].mean())
 
         # Supervised TrackTempoNet (has_ref=1)
@@ -136,8 +137,7 @@ def _evaluate_pairs_suite(pairs: list[dict], model: TrackTempoNet, calib: Calibr
             torch.from_numpy(id_feats[None, ...]),
         )
         cal_p = np.asarray(sigmoid_np(out["frame_logits"][0].numpy() / max(calib.temp_fake, 1e-4)), dtype=np.float32)
-        k = max(1, int(np.ceil(0.20 * len(cal_p))))
-        ours_fake_p = float(np.sort(cal_p)[-k:].mean())
+        ours_fake_p = top_k_mean_prob(cal_p, top_ratio=0.20)
         ours_id_p = float(sigmoid_np(float(out["id_match_logit"][0].item()) / max(calib.temp_id, 1e-4)))
 
         # Also run has_ref=0 (general multi-face mode)
@@ -151,7 +151,7 @@ def _evaluate_pairs_suite(pairs: list[dict], model: TrackTempoNet, calib: Calibr
         )
         nr_p = np.asarray(sigmoid_np(out_noref["frame_logits"][0].numpy() / max(calib.temp_fake, 1e-4)), dtype=np.float32)
         noref_true.append(p["is_fake"])
-        noref_scores.append(float(np.sort(nr_p)[-k:].mean()))
+        noref_scores.append(top_k_mean_prob(nr_p, top_ratio=0.20))
 
         gt_quad.append(p["gt_quad"])
         is_q2 = int(p["gt_quad"] == 1)
@@ -181,6 +181,8 @@ def _evaluate_pairs_suite(pairs: list[dict], model: TrackTempoNet, calib: Calibr
         # 4. TrackTempoNet supervised fusion
         pred_quad["ours_supervised"].append(_quad(ours_id_p >= calib.tau_id_match, ours_fake_p >= tau_high))
         alert_scores["ours_supervised"].append(ours_id_p * ours_fake_p)
+        ours_id_probs.append(ours_id_p)
+        ours_fake_probs.append(ours_fake_p)
 
     yt_q = np.asarray(gt_quad, dtype=np.int32)
     yt_a = np.asarray(alert_true, dtype=np.int32)
@@ -202,11 +204,35 @@ def _evaluate_pairs_suite(pairs: list[dict], model: TrackTempoNet, calib: Calibr
             "confusion_matrix": cm,
         }
 
+    # tau_id sensitivity sweep clarifying Q2 target recall vs Q4->Q2 non-target false alarm trade-off
+    id_arr = np.asarray(ours_id_probs, dtype=np.float64)
+    fk_arr = np.asarray(ours_fake_probs, dtype=np.float64)
+    tau_id_sweep: list[dict[str, float | int]] = []
+    for cand_tau in (0.25, 0.32, 0.40, 0.50, 0.60, 0.70):
+        t_fl = id_arr >= cand_tau
+        f_fl = fk_arr >= tau_high
+        yp_c = np.where(t_fl & (~f_fl), 0, np.where(t_fl & f_fl, 1, np.where((~t_fl) & (~f_fl), 2, 3)))
+        cm_c = confusion_matrix(yt_q, yp_c, labels=[0, 1, 2, 3])
+        from sklearn.metrics import f1_score as _sk_f1
+
+        mf1_c = float(_sk_f1(yt_q, yp_c, average="macro", zero_division=0))
+        q2_tot = int(cm_c[1].sum())
+        q4_tot = int(cm_c[3].sum())
+        tau_id_sweep.append({
+            "tau_id": cand_tau,
+            "macro_f1_pct": round(mf1_c * 100.0, 2),
+            "q2_target_recall_pct": round(100.0 * cm_c[1, 1] / max(q2_tot, 1), 2),
+            "q4_to_q2_fp_count": int(cm_c[3, 1]),
+            "q4_total": q4_tot,
+            "q4_to_q2_fp_rate_pct": round(100.0 * cm_c[3, 1] / max(q4_tot, 1), 2),
+        })
+
     noref_auroc = float(roc_auc_score(noref_true, noref_scores)) if len(set(noref_true)) > 1 else 0.0
     return {
         "n_pairs": len(pairs),
         "methods": methods_summary,
         "general_mode_has_ref_0_auroc": round(noref_auroc, 5),
+        "tau_id_sensitivity_sweep": tau_id_sweep,
     }
 
 

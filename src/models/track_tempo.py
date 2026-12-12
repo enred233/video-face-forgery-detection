@@ -113,30 +113,33 @@ class TrackTempoNet(nn.Module):
                 batch_first=True,
                 norm_first=True,
             )
-            self.seq_net = nn.TransformerEncoder(enc_layer, num_layers=2)
+            self.seq_net = nn.TransformerEncoder(enc_layer, num_layers=2, enable_nested_tensor=False)
         else:
             raise ValueError(f"Unsupported TrackTempoNet backbone: {backbone}")
 
+        head_dim = min(64, seq_dim)
+        aux_head_dim = min(32, max(16, seq_dim // 2))
+
         # Frame-level forgery localization head
         self.frame_head = nn.Sequential(
-            nn.Linear(seq_dim, 64),
+            nn.Linear(seq_dim, head_dim),
             nn.GELU(),
             nn.Dropout(dropout),
-            nn.Linear(64, 1),
+            nn.Linear(head_dim, 1),
         )
 
         # Track-level identity match head (uses quality-weighted identity signals + sequence summary)
         self.id_head = nn.Sequential(
-            nn.Linear(seq_dim + 4, 32),
+            nn.Linear(seq_dim + 4, aux_head_dim),
             nn.GELU(),
-            nn.Linear(32, 1),
+            nn.Linear(aux_head_dim, 1),
         )
 
         # Track-level 3-class subtype head: [REAL, IDENTITY_SWAP, REENACTMENT]
         self.type_head = nn.Sequential(
-            nn.Linear(seq_dim + 3, 32),
+            nn.Linear(seq_dim + 3, aux_head_dim),
             nn.GELU(),
-            nn.Linear(32, 3),
+            nn.Linear(aux_head_dim, 3),
         )
 
     def _apply_reference_dropout(self, id_feats: torch.Tensor, mask: Optional[torch.Tensor]) -> torch.Tensor:

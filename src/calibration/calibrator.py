@@ -12,6 +12,7 @@ from scipy.optimize import minimize
 
 
 def sigmoid_np(x: np.ndarray | float) -> np.ndarray | float:
+    """Numerically stable sigmoid over scalar or numpy array."""
     arr = np.asarray(x, dtype=np.float64)
     out = np.empty_like(arr, dtype=np.float64)
     pos = arr >= 0
@@ -19,6 +20,23 @@ def sigmoid_np(x: np.ndarray | float) -> np.ndarray | float:
     exp_x = np.exp(arr[~pos])
     out[~pos] = exp_x / (1.0 + exp_x)
     return float(out) if np.ndim(x) == 0 else out.astype(np.float32)
+
+
+def softmax_binary_fake_prob(logits_bin: np.ndarray) -> np.ndarray:
+    """Convert `(..., 2)` `[real, fake]` binary logits into numerically stable fake probabilities."""
+    lb = np.asarray(logits_bin, dtype=np.float64)
+    lb = lb - lb.max(axis=-1, keepdims=True)
+    exp_lb = np.exp(lb)
+    return (exp_lb[..., 1] / np.maximum(exp_lb.sum(axis=-1), 1e-8)).astype(np.float32)
+
+
+def top_k_mean_prob(probs: np.ndarray, top_ratio: float = 0.20) -> float:
+    """Compute top-k% mean probability pooling for track-level or window-level aggregation."""
+    p = np.asarray(probs, dtype=np.float64).ravel()
+    if len(p) == 0:
+        return 0.0
+    k = max(1, int(np.ceil(float(np.clip(top_ratio, 1e-3, 1.0)) * len(p))))
+    return float(np.sort(p)[-k:].mean())
 
 
 def compute_ece(probs: np.ndarray, labels: np.ndarray, n_bins: int = 15) -> float:

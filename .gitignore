@@ -46,3 +46,12 @@ __pycache__/
 
 # Gradio live inference temporary outputs
 /outputs/live_runs/
+*.npz
+
+# Defense slide binaries & internal reference image (exclude third-party face renders from public Git; keep HTML/Python/Markdown sources tracked)
+/docs/assets/*.jpg
+/slides/final_defense/*.pdf
+/slides/final_defense/*.pptx
+/slides/final_defense/previews/
+/slides/final_defense/deck_overview.png
+

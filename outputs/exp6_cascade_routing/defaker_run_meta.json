@@ -1,0 +1,29 @@
+{
+  "total_videos_evaluated": 319,
+  "wall_seconds": 1369.18,
+  "median_latency_s": 2.0312,
+  "p95_latency_s": 14.142,
+  "gpu_name": "NVIDIA L4",
+  "peak_vram_gib": 4.879,
+  "settings": {
+    "hf_repo": "qcf568/DefakerOne2",
+    "revision": "00111bb17f534a42fa66ccd07bb82390a0019174",
+    "subfolder": "preview",
+    "dtype": "bfloat16",
+    "fps": 2.0,
+    "min_frames": 4,
+    "max_frames": 32,
+    "max_video_pixels": 8388608,
+    "window_sec": 8.0,
+    "stride_sec": 2.0,
+    "threshold": 0.5
+  },
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "transformers": "5.27.1",
+    "accelerate": "1.16.0",
+    "av": "19.1.0",
+    "numpy": "2.4.6"
+  }
+}

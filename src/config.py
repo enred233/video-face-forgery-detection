@@ -51,6 +51,11 @@ def get_gend_vitb16_onnx_path() -> Path:
     return resolve_weight_path("gend_vit_b16.onnx")
 
 
+def get_gend_vitb16_int8_onnx_path() -> Path:
+    """Resolve INT8 dynamically quantized GenD-CLIP ViT-B/16 ONNX model from external D: cache."""
+    return resolve_weight_path("gend_vit_b16_int8.onnx")
+
+
 def get_gend_vitb16_delta_path() -> Path:
     return resolve_weight_path("gend_vit_b16_delta.pt")
 

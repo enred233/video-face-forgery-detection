@@ -16,11 +16,17 @@ def compute_eer(y_true: np.ndarray, y_score: np.ndarray) -> float:
 
 
 def compute_tpr_at_fpr(y_true: np.ndarray, y_score: np.ndarray, target_fpr: float) -> float:
-    fpr, tpr, _ = roc_curve(y_true, y_score)
-    idx = np.where(fpr <= target_fpr)[0]
-    if len(idx) == 0:
-        return 0.0
-    return float(tpr[idx[-1]])
+    """Compute Neyman-Pearson interpolated TPR at `target_fpr` via `np.interp`.
+
+    Collapses vertical ties at identical FPR values to their upper TPR envelope before
+    piecewise-linear interpolation, eliminating discrete step jumps on tied scores.
+    """
+    fpr, tpr, _ = roc_curve(y_true, y_score, drop_intermediate=False)
+    unique_fpr, inv = np.unique(fpr, return_inverse=True)
+    max_tpr = np.zeros_like(unique_fpr, dtype=np.float64)
+    np.maximum.at(max_tpr, inv, tpr)
+    max_tpr = np.maximum.accumulate(max_tpr)
+    return float(np.clip(np.interp(float(target_fpr), unique_fpr, max_tpr), 0.0, 1.0))
 
 
 def bootstrap_ci(

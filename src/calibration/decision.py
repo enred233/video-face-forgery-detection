@@ -15,7 +15,7 @@ from ..schemas import (
     TrackletFeatures,
     VideoVerificationReport,
 )
-from .calibrator import CalibrationParams, sigmoid_np
+from .calibrator import CalibrationParams, sigmoid_np, softmax_binary_fake_prob, top_k_mean_prob
 
 
 def decode_hysteresis_intervals(
@@ -143,11 +143,7 @@ def classify_tracklet_decision(
     cal_probs = np.asarray(sigmoid_np(frame_logits / max(calib.temp_fake, 1e-4)), dtype=np.float32)
 
     if raw_frame_probs is None:
-        # Softmax over static binary logits
-        lb = track.logits_bin.astype(np.float64)
-        lb = lb - lb.max(axis=-1, keepdims=True)
-        exp_lb = np.exp(lb)
-        raw_p = (exp_lb[:, 1] / np.maximum(exp_lb.sum(axis=-1), 1e-8)).astype(np.float32)
+        raw_p = softmax_binary_fake_prob(track.logits_bin)
     else:
         raw_p = np.asarray(raw_frame_probs, dtype=np.float32)
 
@@ -173,8 +169,7 @@ def classify_tracklet_decision(
 
     # Track-level forgery probability: top-20% mean on valid frames (or max localized interval mean)
     pool_probs = cal_probs[valid_mask] if valid_mask.any() else cal_probs
-    k = max(1, int(np.ceil(0.20 * len(pool_probs))))
-    track_fake_prob = float(np.sort(pool_probs)[-k:].mean()) if len(pool_probs) > 0 else 0.0
+    track_fake_prob = top_k_mean_prob(pool_probs, top_ratio=0.20)
     if intervals:
         track_fake_prob = max(track_fake_prob, max(float(iv.mean_prob) for iv in intervals))
     is_fake = (len(intervals) > 0) or (track_fake_prob >= tau_high and valid_mask.any())

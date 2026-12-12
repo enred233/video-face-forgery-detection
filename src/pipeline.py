@@ -25,6 +25,7 @@ from .config import (
     YUNET_ONNX_PATH,
     get_arcface_onnx_path,
     get_gend_vitb16_delta_path,
+    get_gend_vitb16_int8_onnx_path,
     get_gend_vitb16_onnx_path,
     get_track_tempo_ckpt_path,
 )
@@ -54,6 +55,7 @@ class GenDONNXRunner:
         avail = ort.get_available_providers()
         providers = ["CUDAExecutionProvider", "CPUExecutionProvider"] if "CUDAExecutionProvider" in avail else ["CPUExecutionProvider"]
         opts = ort.SessionOptions()
+        opts.log_severity_level = 3
         opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         self.session = ort.InferenceSession(str(self.onnx_path), sess_options=opts, providers=providers)
         self.input_name = self.session.get_inputs()[0].name
@@ -96,10 +98,12 @@ class FaceGuardEngine:
         tempo_ckpt_path: Optional[Path] = None,
         calib_path: Path = CALIBRATION_PARAMS_PATH,
         gallery_dir: Path = GALLERY_DIR,
+        use_int8: bool = False,
     ) -> None:
         self.yunet_path = Path(yunet_path)
         self.arcface_path = Path(arcface_path) if arcface_path else get_arcface_onnx_path()
-        self.gend_onnx_path = Path(gend_onnx_path) if gend_onnx_path else get_gend_vitb16_onnx_path()
+        default_gend_onnx = get_gend_vitb16_int8_onnx_path() if use_int8 else get_gend_vitb16_onnx_path()
+        self.gend_onnx_path = Path(gend_onnx_path) if gend_onnx_path else default_gend_onnx
         self.gend_delta_path = Path(gend_delta_path) if gend_delta_path else get_gend_vitb16_delta_path()
         self.tempo_ckpt_path = Path(tempo_ckpt_path) if tempo_ckpt_path else get_track_tempo_ckpt_path("bigru_full")
         self.calib_path = Path(calib_path)

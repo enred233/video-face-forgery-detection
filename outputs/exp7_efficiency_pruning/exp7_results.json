@@ -1,0 +1,131 @@
+{
+  "static_backbone_quantization": {
+    "n_eval_face_crops": 256,
+    "n_eval_videos": 16,
+    "int8_onnx_cache_path": "D:\\dl_track_cache\\weights\\gend_vit_b16_int8.onnx",
+    "quantized_ops": [
+      "MatMul",
+      "Gemm"
+    ],
+    "models": [
+      {
+        "backend": "PyTorch FP32 (CPU)",
+        "size_mb": 327.31,
+        "compression_ratio": 1.0,
+        "single_frame_ms": 306.48,
+        "single_frame_fps": 3.26,
+        "video_32frames_sec": 7.791,
+        "batched_fps": 4.11,
+        "speedup_vs_pytorch": 1.0,
+        "pearson_r_vs_pt": 1.0,
+        "spearman_rho_vs_pt": 1.0,
+        "prob_mae_vs_pt": 0.0,
+        "z_cls_cosine_vs_pt": 1.0,
+        "frame_auroc_pct": 99.02,
+        "video_auroc_pct": 100.0,
+        "delta_frame_auroc_pct": 0.0
+      },
+      {
+        "backend": "ONNXRuntime FP32 (CPU)",
+        "size_mb": 327.53,
+        "compression_ratio": 1.0,
+        "single_frame_ms": 226.34,
+        "single_frame_fps": 4.42,
+        "video_32frames_sec": 6.567,
+        "batched_fps": 4.87,
+        "speedup_vs_pytorch": 1.35,
+        "pearson_r_vs_pt": 1.0,
+        "spearman_rho_vs_pt": 1.0,
+        "prob_mae_vs_pt": 1e-06,
+        "z_cls_cosine_vs_pt": 1.0,
+        "frame_auroc_pct": 99.02,
+        "video_auroc_pct": 100.0,
+        "delta_frame_auroc_pct": 0.0
+      },
+      {
+        "backend": "ONNXRuntime INT8 Dynamic (CPU)",
+        "size_mb": 84.7,
+        "compression_ratio": 3.87,
+        "single_frame_ms": 195.3,
+        "single_frame_fps": 5.12,
+        "video_32frames_sec": 5.27,
+        "batched_fps": 6.07,
+        "speedup_vs_pytorch": 1.57,
+        "pearson_r_vs_pt": 0.90745,
+        "spearman_rho_vs_pt": 0.91821,
+        "prob_mae_vs_pt": 0.09199,
+        "z_cls_cosine_vs_pt": 0.68494,
+        "frame_auroc_pct": 98.37,
+        "video_auroc_pct": 100.0,
+        "delta_frame_auroc_pct": -0.643
+      }
+    ]
+  },
+  "temporal_network_pruning": [
+    {
+      "variant_key": "bigru_h64_full",
+      "label": "BiGRU (h=64 完整版)",
+      "total_params": 225990,
+      "nonzero_params": 225990,
+      "size_kb": 895.5,
+      "macs_t96_m": 20.675,
+      "cpu_seq96_latency_ms": 39.146,
+      "ap_tiou_0_50": 67.56,
+      "ap_tiou_0_75": 60.88,
+      "frame_f1": 80.0,
+      "real_flips_per_min": 1.48,
+      "bg_fpr": 5.91,
+      "dfd_macro_f1": 75.04,
+      "celebdf_macro_f1": 77.44
+    },
+    {
+      "variant_key": "bigru_h64_unstruct50",
+      "label": "BiGRU (h=64 + 50% 非结构化剪枝)",
+      "total_params": 225990,
+      "nonzero_params": 114082,
+      "size_kb": 492.5,
+      "macs_t96_m": 10.337,
+      "cpu_seq96_latency_ms": 40.384,
+      "ap_tiou_0_50": 72.26,
+      "ap_tiou_0_75": 63.48,
+      "frame_f1": 78.61,
+      "real_flips_per_min": 0.94,
+      "bg_fpr": 6.2,
+      "dfd_macro_f1": 77.72,
+      "celebdf_macro_f1": 79.64
+    },
+    {
+      "variant_key": "bigru_h32_pruned",
+      "label": "BiGRU (h=32 结构化通道中剪枝)",
+      "total_params": 74470,
+      "nonzero_params": 74470,
+      "size_kb": 303.7,
+      "macs_t96_m": 6.613,
+      "cpu_seq96_latency_ms": 33.805,
+      "ap_tiou_0_50": 72.51,
+      "ap_tiou_0_75": 60.57,
+      "frame_f1": 78.85,
+      "real_flips_per_min": 3.75,
+      "bg_fpr": 6.89,
+      "dfd_macro_f1": 72.28,
+      "celebdf_macro_f1": 65.27
+    },
+    {
+      "variant_key": "bigru_h16_extreme",
+      "label": "BiGRU (h=16 极限结构化轻量化)",
+      "total_params": 25574,
+      "nonzero_params": 25574,
+      "size_kb": 112.7,
+      "macs_t96_m": 2.281,
+      "cpu_seq96_latency_ms": 32.429,
+      "ap_tiou_0_50": 67.74,
+      "ap_tiou_0_75": 55.65,
+      "frame_f1": 79.15,
+      "real_flips_per_min": 3.87,
+      "bg_fpr": 7.55,
+      "dfd_macro_f1": 69.57,
+      "celebdf_macro_f1": 67.06
+    }
+  ],
+  "elapsed_seconds": 1327.6
+}

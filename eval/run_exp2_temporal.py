@@ -1,26 +1,37 @@
-"""Experiment 2: Temporal localization (AP@tIoU=0.5, F1) & real-clip flicker / BG-FPR ablation."""
+"""Experiment 2: Fairly calibrated temporal localization (AP@tIoU, F1) & real-clip flicker / BG-FPR ablation.
+
+Every TrackTempoNet variant (BiGRU, 1D-TCN, Transformer, w/o q_t, w/o diff) is independently
+calibrated on the held-out validation set via Temperature Scaling and 5% FPR Neyman-Pearson
+thresholding so horizontal structural/feature ablations are 100% fair.
+"""
 
 from __future__ import annotations
 
 import argparse
+from collections import defaultdict
 import csv
 import json
-from collections import defaultdict
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import matplotlib.pyplot as plt
 import numpy as np
-import torch
 from sklearn.metrics import f1_score
+import torch
 
+from eval.calibrate_stage4 import fit_temporal_variant_calibration
 from eval.metrics_utils import compute_flips_per_min, compute_temporal_ap
 from eval.plot_style import setup_plot_style
-from src.calibration.calibrator import CalibrationParams, sigmoid_np
+from src.calibration.calibrator import (
+    CalibrationParams,
+    fit_neyman_pearson_threshold,
+    sigmoid_np,
+    softmax_binary_fake_prob,
+)
 from src.calibration.decision import decode_hysteresis_intervals
 from src.config import BASELINE0_DIR, CACHE_ROOT, CALIBRATION_PARAMS_PATH, OUTPUTS_DIR, TRACK_TEMPO_MODELS_DIR
 from src.models.track_tempo import TrackTempoNet
-from train.train_track_tempo import _load_track_from_npz
+from train.train_track_tempo import _load_track_from_npz, build_local_track_index
 
 
 def _ema_smooth(probs: np.ndarray, alpha: float = 0.25) -> np.ndarray:
@@ -32,15 +43,17 @@ def _ema_smooth(probs: np.ndarray, alpha: float = 0.25) -> np.ndarray:
     return out
 
 
-def _eval_temporal_predictor(
+def eval_temporal_predictor(
     name: str,
-    spliced_test: list[dict],
-    pure_real_test: list[dict],
-    bg_passerby_test: list[dict],
-    prob_fn,
+    spliced_test: list[dict[str, Any]],
+    pure_real_test: list[dict[str, Any]],
+    bg_passerby_test: list[dict[str, Any]],
+    prob_fn: Callable[[dict[str, np.ndarray]], np.ndarray],
     tau_high: float = 0.50,
     tau_low: float = 0.325,
+    temp_fake: float = 1.0,
 ) -> dict[str, Any]:
+    """Evaluate a per-frame probability predictor across temporal AP, Frame F1, Flicker, and BG-FPR."""
     gt_map = {it["video_id"]: (it["spliced_meta"]["t_start"], it["spliced_meta"]["t_end"]) for it in spliced_test}
     seg_preds = []
     all_yf, all_pf = [], []
@@ -56,7 +69,15 @@ def _eval_temporal_predictor(
         all_yf.append(yf)
         all_pf.append(pf)
 
-        ivs = decode_hysteresis_intervals(ts, fi, probs, tau_high=tau_high, tau_low=tau_low, min_duration_sec=0.5, merge_gap_sec=0.3)
+        ivs = decode_hysteresis_intervals(
+            ts,
+            fi,
+            probs,
+            tau_high=tau_high,
+            tau_low=tau_low,
+            min_duration_sec=0.5,
+            merge_gap_sec=0.3,
+        )
         for iv in ivs:
             seg_preds.append({
                 "video_id": it["video_id"],
@@ -86,7 +107,6 @@ def _eval_temporal_predictor(
     for it in bg_passerby_test:
         trk = _load_track_from_npz(it["npz_path"], it["tid"])
         probs = prob_fn(trk)
-        # Apply size <48px abstain consistent with system
         valid = trk["min_sides"] >= 48.0
         b = (probs >= tau_high) & valid
         bg_fp += int(b.sum())
@@ -94,6 +114,9 @@ def _eval_temporal_predictor(
 
     return {
         "method": name,
+        "temp_fake": round(float(temp_fake), 4),
+        "tau_high_5pct": round(float(tau_high), 4),
+        "tau_low_5pct": round(float(tau_low), 4),
         "ap_tiou_0_30": round(ap03 * 100.0, 2),
         "ap_tiou_0_50": round(ap05 * 100.0, 2),
         "ap_tiou_0_75": round(ap075 * 100.0, 2),
@@ -118,27 +141,20 @@ def _baseline0_sample_metrics() -> dict[str, Any]:
             if r["method"] == "original":
                 by_clip[r["clip"]].append((int(r["frame"]), float(r["fake_score"])))
     flips = []
-    for clip, rows in by_clip.items():
+    for _, rows in by_clip.items():
         rows.sort()
-        # Take max-face or primary face sequence
         by_f = defaultdict(list)
         for fr, s in rows:
             by_f[fr].append(s)
         seq = np.array([by_f[k][0] >= 0.5 for k in sorted(by_f)], dtype=np.int32)
-        dur = len(seq) / 30.0
-        flips.append(compute_flips_per_min(seq, dur))
+        flips.append(compute_flips_per_min(seq, len(seq) / 30.0))
     return {"sample_original_flips_per_min": round(float(np.mean(flips)) if flips else 0.0, 2)}
 
 
-@torch.inference_mode()
-def run_exp2(npz_root: Path, calib_path: Path, out_dir: Path, fig_dir: Path) -> list[dict[str, Any]]:
-    setup_plot_style()
-    calib = CalibrationParams.load(calib_path)
-    tau_high, tau_low = calib.get_thresholds("balanced_5pct")
-
+def collect_exp2_test_sets(npz_root: Path) -> tuple[list[dict], list[dict], list[dict]]:
+    """Collect held-out FF++ spliced test (115), pure real test (140), and BG passerby tracks (157)."""
     records = json.loads((npz_root / "track_index.json").read_text(encoding="utf-8"))
     spliced_test, pure_real_test, bg_passerby_test = [], [], []
-
     for r in records:
         npz_p = npz_root / r["track_npz"]
         if not npz_p.is_file():
@@ -147,7 +163,6 @@ def run_exp2(npz_root: Path, calib_path: Path, out_dir: Path, fig_dir: Path) -> 
             tids = [int(x) for x in d["track_ids"]]
         if not tids:
             continue
-
         if r["dataset"] == "spliced" and r["split"] == "test":
             spliced_test.append({"video_id": r["video_id"], "npz_path": npz_p, "tid": tids[0], "spliced_meta": r["spliced_meta"]})
         elif r["dataset"] == "ffpp" and r["split"] == "test":
@@ -158,20 +173,40 @@ def run_exp2(npz_root: Path, calib_path: Path, out_dir: Path, fig_dir: Path) -> 
                     trk = _load_track_from_npz(npz_p, tid)
                     if float(trk["is_fg"].mean()) < 0.3 and len(trk["z_cls"]) >= 8:
                         bg_passerby_test.append({"npz_path": npz_p, "tid": tid})
+    return spliced_test, pure_real_test, bg_passerby_test
+
+
+@torch.inference_mode()
+def run_exp2(npz_root: Path, calib_path: Path, out_dir: Path, fig_dir: Path) -> list[dict[str, Any]]:
+    setup_plot_style()
+    main_calib = CalibrationParams.load(calib_path)
+    val_index = build_local_track_index(npz_root)
+    spliced_test, pure_real_test, bg_passerby_test = collect_exp2_test_sets(npz_root)
 
     def _static_prob(trk: dict) -> np.ndarray:
-        lb = trk["logits_bin"].astype(np.float64)
-        lb = lb - lb.max(axis=-1, keepdims=True)
-        ex = np.exp(lb)
-        return (ex[:, 1] / np.maximum(ex.sum(axis=-1), 1e-8)).astype(np.float32)
+        return softmax_binary_fake_prob(trk["logits_bin"])
 
-    results = []
-    # 1. Single-frame GenD-CLIP (unsmoothed)
-    results.append(_eval_temporal_predictor("GenD-CLIP 单帧 (无平滑)", spliced_test, pure_real_test, bg_passerby_test, _static_prob, 0.50, 0.50))
-    # 2. Moving-average EMA
-    results.append(_eval_temporal_predictor("GenD-CLIP + EMA 平滑", spliced_test, pure_real_test, bg_passerby_test, lambda trk: _ema_smooth(_static_prob(trk), 0.25), 0.50, 0.35))
+    results = [
+        eval_temporal_predictor(
+            "GenD-CLIP 单帧 (无平滑)",
+            spliced_test,
+            pure_real_test,
+            bg_passerby_test,
+            _static_prob,
+            tau_high=0.50,
+            tau_low=0.50,
+        ),
+        eval_temporal_predictor(
+            "GenD-CLIP + EMA 平滑",
+            spliced_test,
+            pure_real_test,
+            bg_passerby_test,
+            lambda trk: _ema_smooth(_static_prob(trk), 0.25),
+            tau_high=0.50,
+            tau_low=0.35,
+        ),
+    ]
 
-    # 3. TrackTempoNet variants
     model_specs = [
         ("bigru_full", "TrackTempoNet-BiGRU (Ours)"),
         ("tcn_full", "TrackTempoNet-1D-TCN"),
@@ -186,6 +221,15 @@ def run_exp2(npz_root: Path, calib_path: Path, out_dir: Path, fig_dir: Path) -> 
         mdl, _ = TrackTempoNet.load_checkpoint(ckpt_p, map_location="cpu")
         mdl.eval()
 
+        if vkey == "bigru_full":
+            t_scale = main_calib.temp_fake
+            th, tl = main_calib.get_thresholds("balanced_5pct")
+        else:
+            v_cal = fit_temporal_variant_calibration(mdl, npz_root, index_data=val_index)
+            t_scale = v_cal["temp_fake"]
+            th = v_cal["tau_high_5pct"]
+            tl = v_cal["tau_low_5pct"]
+
         def _make_fn(m: TrackTempoNet, temp: float):
             def _fn(trk: dict) -> np.ndarray:
                 T = len(trk["z_cls"])
@@ -199,35 +243,75 @@ def run_exp2(npz_root: Path, calib_path: Path, out_dir: Path, fig_dir: Path) -> 
                     torch.from_numpy(id_f),
                 )
                 return np.asarray(sigmoid_np(out["frame_logits"][0].numpy() / max(temp, 1e-4)), dtype=np.float32)
+
             return _fn
 
-        t_scale = calib.temp_fake if vkey == "bigru_full" else 1.0
-        th, tl = (tau_high, tau_low) if vkey == "bigru_full" else (0.50, 0.325)
-        results.append(_eval_temporal_predictor(label, spliced_test, pure_real_test, bg_passerby_test, _make_fn(mdl, t_scale), th, tl))
+        res_row = eval_temporal_predictor(
+            label,
+            spliced_test,
+            pure_real_test,
+            bg_passerby_test,
+            _make_fn(mdl, t_scale),
+            tau_high=th,
+            tau_low=tl,
+            temp_fake=t_scale,
+        )
+        results.append(res_row)
+        print(
+            f"[exp2] {label}: T={t_scale:.3f}, tau={th:.3f} -> AP@0.5={res_row['ap_tiou_0_50']:.2f}%, "
+            f"AP@0.75={res_row['ap_tiou_0_75']:.2f}%, F1={res_row['frame_f1']:.2f}%, "
+            f"Flips={res_row['real_flips_per_min']:.2f}, BG-FPR={res_row['bg_fpr']:.2f}%",
+            flush=True,
+        )
+
+    # Include Cloud TrackTempoNet-L/14 summary if cloud results have already been synced
+    l14_json = out_dir / "l14_full_eval_results.json"
+    calib_l14_json = Path("models/calibration/calibration_params_l14.json")
+    if l14_json.is_file():
+        l14_data = json.loads(l14_json.read_text(encoding="utf-8"))
+        if "exp2_temporal_l14" in l14_data:
+            l14_row = dict(l14_data["exp2_temporal_l14"])
+            l14_row["method"] = "TrackTempoNet-L/14 (Cloud 高精)"
+            if calib_l14_json.is_file():
+                c14 = CalibrationParams.load(calib_l14_json)
+                th14, tl14 = c14.get_thresholds("balanced_5pct")
+                l14_row.setdefault("temp_fake", round(float(c14.temp_fake), 4))
+                l14_row.setdefault("tau_high_5pct", round(float(th14), 4))
+                l14_row.setdefault("tau_low_5pct", round(float(tl14), 4))
+            results.append(l14_row)
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    payload = {"results": results, "baseline0_sample_reference": _baseline0_sample_metrics()}
+    payload = {
+        "calibration_protocol": "independent_validation_temperature_scaling_and_5pct_fpr_per_variant",
+        "results": results,
+        "baseline0_sample_reference": _baseline0_sample_metrics(),
+    }
     (out_dir / "exp2_temporal_results.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    _plot_exp2_figure(results, len(spliced_test), fig_dir)
+    print(f"[exp2] Saved fair-calibrated temporal results & fig2 to {out_dir}", flush=True)
+    return results
 
-    # Plot Figure 2: Dual-panel (Left: AP@tIoU=0.5 & Frame F1; Right: Real Flips/min & BG-FPR)
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2))
+
+def _plot_exp2_figure(results: list[dict[str, Any]], n_spliced: int, fig_dir: Path) -> None:
+    setup_plot_style()
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 5.5))
     names = [r["method"] for r in results]
     y_pos = np.arange(len(names))
 
-    ap05s = [r["ap_tiou_0_50"] for r in results]
+    ap75s = [r["ap_tiou_0_75"] for r in results]
     f1s = [r["frame_f1"] for r in results]
-    ax1.barh(y_pos - 0.18, ap05s, height=0.35, label="段级 AP@tIoU=0.5 (%)", color="#E63946")
-    ax1.barh(y_pos + 0.18, f1s, height=0.35, label="帧级 F1 (%)", color="#457B9D")
+    ax1.barh(y_pos - 0.18, ap75s, height=0.35, label="严格段级 AP@tIoU=0.75 (%)", color="#E63946")
+    ax1.barh(y_pos + 0.18, f1s, height=0.35, label="帧级 F1 (%)", color="#1A73E8")
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels(names, fontsize=9)
     ax1.invert_yaxis()
-    ax1.set_xlim(0, 108)
-    ax1.set_xlabel("准确率 / 定位精度 (%)")
-    ax1.set_title(f"(a) 局部混剪时段定位精度 (FF++ Test {len(spliced_test)}段)")
-    ax1.legend(loc="lower right", fontsize=8.5)
-    for yi, (a, f) in enumerate(zip(ap05s, f1s)):
-        ax1.text(a + 1, yi - 0.18, f"{a:.1f}", va="center", fontsize=8)
-        ax1.text(f + 1, yi + 0.18, f"{f:.1f}", va="center", fontsize=8)
+    ax1.set_xlim(0, 134)
+    ax1.set_xlabel("准确率 / 严格定位精度 (%)")
+    ax1.set_title(f"(a) 局部混剪严格定位精度 (各变体独立验证集 5% FPR 校准, N={n_spliced})")
+    ax1.legend(loc="upper right", fontsize=8.3, framealpha=0.94)
+    for yi, (a, f) in enumerate(zip(ap75s, f1s)):
+        ax1.text(a + 1.0, yi - 0.18, f"{a:.1f}%", va="center", fontsize=8)
+        ax1.text(f + 1.0, yi + 0.18, f"{f:.1f}%", va="center", fontsize=8)
 
     flips = [r["real_flips_per_min"] for r in results]
     bg_fprs = [r["bg_fpr"] for r in results]
@@ -236,21 +320,20 @@ def run_exp2(npz_root: Path, calib_path: Path, out_dir: Path, fig_dir: Path) -> 
     ax2.set_yticks(y_pos)
     ax2.set_yticklabels([""] * len(names))
     ax2.invert_yaxis()
+    ax2.set_xlim(0, max(max(flips), max(bg_fprs)) * 1.18)
     ax2.set_xlabel("频闪次数 (Flips/min) / 背景误报率 (%)")
     ax2.set_title("(b) 真实视频抗频闪与多人背景抑制")
-    ax2.legend(loc="lower right", fontsize=8.5)
+    ax2.legend(loc="lower right", fontsize=8.3, framealpha=0.94)
     for yi, (fl, bg) in enumerate(zip(flips, bg_fprs)):
         ax2.text(fl + 0.4, yi - 0.18, f"{fl:.1f}", va="center", fontsize=8)
         ax2.text(bg + 0.4, yi + 0.18, f"{bg:.1f}%", va="center", fontsize=8)
 
-    fig.suptitle("实验 2：TrackTempoNet 时序定位精度与结构消融对比", fontsize=13, fontweight="bold")
+    fig.suptitle("实验 2：TrackTempoNet 时序定位精度与结构消融对比（统一独立验证集校准）", fontsize=13, fontweight="bold")
     fig.tight_layout()
     fig_dir.mkdir(parents=True, exist_ok=True)
     fig.savefig(fig_dir / "fig2_exp2_temporal_localization.png", dpi=300)
     fig.savefig(fig_dir / "fig2_exp2_temporal_localization.pdf")
     plt.close(fig)
-    print(f"[exp2] Saved temporal results & fig2 to {out_dir}", flush=True)
-    return results
 
 
 def main() -> None:
@@ -259,7 +342,15 @@ def main() -> None:
     p.add_argument("--calib", type=Path, default=CALIBRATION_PARAMS_PATH)
     p.add_argument("--out-dir", type=Path, default=OUTPUTS_DIR / "exp2_temporal_loc")
     p.add_argument("--fig-dir", type=Path, default=OUTPUTS_DIR / "figures")
+    p.add_argument("--replot-only", action="store_true", help="Re-render fig2 from saved exp2_temporal_results.json")
     args = p.parse_args()
+    if args.replot_only:
+        saved = json.loads((args.out_dir / "exp2_temporal_results.json").read_text(encoding="utf-8"))
+        res_list = saved["results"]
+        n_sp = int(res_list[0].get("n_spliced", 115)) if res_list else 115
+        _plot_exp2_figure(res_list, n_sp, args.fig_dir)
+        print(f"[exp2] Re-rendered fig2 to {args.fig_dir}", flush=True)
+        return
     run_exp2(args.npz_root, args.calib, args.out_dir, args.fig_dir)
 
 

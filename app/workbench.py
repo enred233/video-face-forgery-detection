@@ -1,4 +1,9 @@
-"""FaceGuard Dual-Tab Gradio Workbench: Tab 1 Portrait Verification & Tab 2 1:N Attribution."""
+"""FaceGuard Unified Three-Tab Gradio Workbench.
+
+- Tab 1: Targeted Portrait Verification & Video Forgery Inspection (5-state matrix + temporal localization)
+- Tab 2: Built-in Gallery 1:N Face-Swap Attribution
+- Tab 3: Dual-Branch Cascade Portrait Rights Screening (Branch A `DefakerOne2` AIGC Router + Branch B `FaceGuard` Real-Shoot Face-Swap Localization)
+"""
 
 from __future__ import annotations
 
@@ -18,17 +23,28 @@ for _npk in ("NO_PROXY", "no_proxy"):
 
 import gradio as gr
 
+from src.cascade.unified_pipeline import UnifiedPortraitScreeningPipeline
 from src.config import GALLERY_DIR, PRESETS_DIR
 from src.pipeline import FaceGuardEngine
 
 _ENGINE: Optional[FaceGuardEngine] = None
+_UNIFIED_PIPELINE: Optional[UnifiedPortraitScreeningPipeline] = None
 
 
 def get_engine() -> FaceGuardEngine:
+    """Lazy singleton loader for FaceGuardEngine."""
     global _ENGINE
     if _ENGINE is None:
         _ENGINE = FaceGuardEngine()
     return _ENGINE
+
+
+def get_unified_pipeline() -> UnifiedPortraitScreeningPipeline:
+    """Lazy singleton loader for UnifiedPortraitScreeningPipeline."""
+    global _UNIFIED_PIPELINE
+    if _UNIFIED_PIPELINE is None:
+        _UNIFIED_PIPELINE = UnifiedPortraitScreeningPipeline(faceguard_engine=get_engine())
+    return _UNIFIED_PIPELINE
 
 
 def _format_verdict_card(report_dict: dict[str, Any]) -> str:
@@ -114,11 +130,8 @@ def load_preset_case(case_key: str, mode_choice: str):
     )
 
 
-def run_live_verification(video_file, ref_files, mode_choice: str):
-    if not video_file:
-        return None, "<p style='color:#DC2626'>请先上传待核查视频，或点击左侧预设答辩案例按钮。</p>", None, None, None, None
-    mode = "strict_1pct" if "1%" in mode_choice else "balanced_5pct"
-    refs = []
+def _extract_uploaded_refs(ref_files: Any) -> list[str]:
+    refs: list[str] = []
     if ref_files:
         for rf in ref_files[:3]:
             if isinstance(rf, str):
@@ -127,6 +140,14 @@ def run_live_verification(video_file, ref_files, mode_choice: str):
                 refs.append(rf.name)
             elif isinstance(rf, tuple) and len(rf) >= 1:
                 refs.append(rf[0])
+    return refs
+
+
+def run_live_verification(video_file, ref_files, mode_choice: str):
+    if not video_file:
+        return None, "<p style='color:#DC2626'>请先上传待核查视频，或点击左侧预设答辩案例按钮。</p>", None, None, None, None
+    mode = "strict_1pct" if "1%" in mode_choice else "balanced_5pct"
+    refs = _extract_uploaded_refs(ref_files)
 
     engine = get_engine()
     report = engine.verify_video(
@@ -199,15 +220,160 @@ def run_preset_attribution(case_key: str, mode_choice: str):
     return run_gallery_attribution(str(src), mode_choice)
 
 
-def build_app() -> gr.Blocks:
-    with gr.Blocks(title="FaceGuard · 特定人物肖像侵权检测与时序定位工作台") as demo:
-        gr.Markdown(
-            "# FaceGuard · 视频肖像侵权检测与可疑时段定位工作台\n"
-            "联合 **GenD-CLIP (LayerNorm-Tuning + 超球面度量学习)**、**ArcFace 身份锚点** 与 **TrackTempoNet 画质门控时序定位网络**。"
+def _format_cascade_routing_card(data: dict[str, Any]) -> str:
+    """Render visual dual-branch routing diagram + detailed decision evidence card for Tab 3."""
+    cat = data.get("category", "NORMAL_TARGET_REAL")
+    is_aigc_hit = cat == "AIGC_SYNTHETIC_ALERT"
+    is_swap_hit = cat == "REAL_SHOOT_FACE_SWAP_ALERT"
+    is_filtered = cat == "FILTERED_NO_TARGET_FACE"
+
+    step1_bg = "#F1F3F4" if is_filtered else "#E8F0FE"
+    step1_bd = "#9AA0A6" if is_filtered else "#1A73E8"
+
+    ba_bg = "#FCE8E6" if is_aigc_hit else ("#F1F3F4" if is_filtered else "#E6F4EA")
+    ba_bd = "#D93025" if is_aigc_hit else ("#DADCE0" if is_filtered else "#137333")
+    d_score = data.get("defaker_score")
+    ba_score_txt = f"score = {d_score:.4f}" if d_score is not None else "CPU 安全转入 Branch B"
+
+    bb_active = not is_aigc_hit and not is_filtered
+    bb_bg = "#FCE8E6" if is_swap_hit else ("#E6F4EA" if bb_active else "#F8F9FA")
+    bb_bd = "#D93025" if is_swap_hit else ("#137333" if bb_active else "#DADCE0")
+    bb_status_txt = (
+        "已跳过 (Branch A 直接拦截)"
+        if is_aigc_hit
+        else ("未进入 (Step 1 已过滤)" if is_filtered else ("🔴 检出换脸与时段" if is_swap_hit else "🟢 实拍真实放行"))
+    )
+
+    out_bg = "#FCE8E6" if data.get("is_abnormal_infringement") else "#E6F4EA"
+    out_bd = "#D93025" if data.get("is_abnormal_infringement") else "#137333"
+    out_fg = "#A50E0E" if data.get("is_abnormal_infringement") else "#137333"
+
+    steps_li = "".join(f"<li style='margin:4px 0;'>{s}</li>" for s in data.get("routing_path", []))
+
+    wins_html = ""
+    windows = data.get("windows") or []
+    if windows:
+        w_rows = "".join(
+            f"<tr><td style='padding:4px 8px;'>{w['window_start_s']:.1f}s – {w['window_end_s']:.1f}s</td>"
+            f"<td style='padding:4px 8px;'><b>{w['score_fake']:.4f}</b></td>"
+            f"<td style='padding:4px 8px;color:{'#D93025' if w['score_fake'] >= 0.5 else '#137333'};'>"
+            f"{'疑似 AI 生成 (≥0.5)' if w['score_fake'] >= 0.5 else '倾向实拍 (<0.5)'}</td></tr>"
+            for w in windows[:8]
+        )
+        wins_html = (
+            "<div style='margin-top:10px;'><b>Branch A · DefakerOne2 (8s 窗口 / 2s 步长) 分段路由轨迹抽样：</b>"
+            "<table style='width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px;border:1px solid #E2E8F0;'>"
+            "<thead><tr style='background:#F8FAFC;text-align:left;'><th style='padding:4px 8px;'>时间窗口</th>"
+            "<th style='padding:4px 8px;'>DefakerOne2 伪造分</th><th style='padding:4px 8px;'>窗口状态</th></tr></thead>"
+            f"<tbody>{w_rows}</tbody></table></div>"
         )
 
-        with gr.Tabs():
-            with gr.Tab("Tab 1 · 特定人物肖像维权与视频真伪核查"):
+    bb_html = ""
+    if isinstance(data.get("branch_b_detail"), dict) and "tracklets" in data["branch_b_detail"]:
+        bb_html = "<div style='margin-top:10px;'><b>Branch B · FaceGuard 逐轨迹鉴伪与时段定位明细：</b>" + _format_verdict_card(
+            data["branch_b_detail"]
+        ) + "</div>"
+
+    return f"""
+    <div style="border:1.5px solid {out_bd};background:{out_bg};border-radius:10px;padding:14px 16px;margin-bottom:12px;">
+      <div style="font-size:12px;color:#5F6368;">样例：{data.get('title', data.get('video_name'))} ｜ 触发路径：{data.get('triggered_branch')}</div>
+      <div style="font-size:18px;font-weight:700;color:{out_fg};margin-top:4px;">{data.get('category_label')}</div>
+    </div>
+
+    <div style="display:flex;gap:10px;align-items:stretch;margin-bottom:12px;font-size:12.5px;">
+      <div style="flex:1;background:{step1_bg};border:1.5px solid {step1_bd};border-radius:8px;padding:10px;">
+        <div style="font-weight:700;color:#174EA6;">Step 1 · 目标人脸召回</div>
+        <div style="margin-top:4px;color:#3C4043;">YuNet + ArcFace 快速扫帧<br>{data.get('target_recall_detail', '')}</div>
+      </div>
+      <div style="display:flex;align-items:center;font-weight:700;color:#5F6368;">→</div>
+      <div style="flex:1.15;background:{ba_bg};border:1.5px solid {ba_bd};border-radius:8px;padding:10px;">
+        <div style="font-weight:700;color:#202124;">Step 2 · Branch A (DefakerOne2)</div>
+        <div style="margin-top:4px;color:#3C4043;">Qwen3.5-2B 全画面 AIGC 路由<br><b>{ba_score_txt}</b></div>
+      </div>
+      <div style="display:flex;align-items:center;font-weight:700;color:#5F6368;">→</div>
+      <div style="flex:1.25;background:{bb_bg};border:1.5px solid {bb_bd};border-radius:8px;padding:10px;">
+        <div style="font-weight:700;color:#202124;">Step 3 · Branch B (FaceGuard)</div>
+        <div style="margin-top:4px;color:#3C4043;">GenD-CLIP + TrackTempoNet<br><b>{bb_status_txt}</b></div>
+      </div>
+    </div>
+
+    <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 14px;font-size:13px;">
+      <b>级联路由决策链路：</b>
+      <ul style="margin:6px 0 0 18px;padding:0;">{steps_li}</ul>
+    </div>
+    {wins_html}
+    {bb_html}
+    """
+
+
+def load_cascade_showcase(showcase_key: str, mode_choice: str):
+    """Instant load of unified dual-branch showcase cases (teammate AIGC + our FaceGuard cases)."""
+    mode = "strict_1pct" if "1%" in mode_choice else "balanced_5pct"
+    data = UnifiedPortraitScreeningPipeline.load_showcase_preset(showcase_key, operating_mode=mode)
+    card_html = _format_cascade_routing_card(data)
+
+    vid_p = None
+    tl_p = None
+    hm_p = None
+    if showcase_key.startswith("case_"):
+        case_dir = PRESETS_DIR / showcase_key
+        vid_p = _resolve_preset_file(case_dir, data.get("annotated_video_path"), f"annotated_{mode}.mp4")
+        tl_p = _resolve_preset_file(case_dir, data.get("timeline_plot_path"), f"timeline_{mode}.png")
+        hm_p = _resolve_preset_file(case_dir, data.get("heatmap_image_path"), "peak_heatmap_pair.png")
+    return card_html, vid_p, tl_p, hm_p
+
+
+def run_live_cascade_screening(video_file, ref_files, mode_choice: str):
+    """Run live unified dual-branch screening on user-uploaded video + reference photos."""
+    if not video_file:
+        return "<p style='color:#DC2626'>请先上传待筛查视频，或点击下方 5 个双分支级联实测案例按钮。</p>", None, None, None
+    mode = "strict_1pct" if "1%" in mode_choice else "balanced_5pct"
+    refs = _extract_uploaded_refs(ref_files)
+    pipe = get_unified_pipeline()
+    rec = pipe.screen_video(
+        video_path=video_file,
+        ref_images=refs if refs else None,
+        operating_mode=mode,
+        render_branch_b_outputs=True,
+    )
+    d = rec.to_dict()
+    ba = d.get("branch_a_route") or {}
+    bb = d.get("branch_b_report") or {}
+    view_data = {
+        "title": d["video_name"],
+        "video_name": d["video_name"],
+        "category": d["category"],
+        "category_label": d["category_label"],
+        "is_abnormal_infringement": d["is_abnormal_infringement"],
+        "triggered_branch": d["triggered_branch"],
+        "routing_path": d["routing_path"],
+        "defaker_score": ba.get("whole_video_score"),
+        "windows": ba.get("windows", []),
+        "target_recall_detail": (
+            f"匹配帧 {d['step1_recall']['matched_frames']}/{d['step1_recall']['sampled_frames']} "
+            f"(max_cos={d['step1_recall']['max_cosine']:.3f})"
+        ),
+        "branch_b_detail": bb if bb else None,
+    }
+    return (
+        _format_cascade_routing_card(view_data),
+        bb.get("annotated_video_path"),
+        bb.get("timeline_plot_path"),
+        bb.get("heatmap_image_path"),
+    )
+
+
+def build_app(selected_tab: str = "tab1") -> gr.Blocks:
+    with gr.Blocks(title="FaceGuard V2 · 面向肖像维权的 AI 视频鉴别与换脸定位统一工作台") as demo:
+        gr.Markdown(
+            "# 面向肖像维权的 AI 视频鉴别与换脸定位统一系统 (`DefakerOne2` + `FaceGuard`)\n"
+            "**双分支级联架构**：`Step 1 目标人脸检索召回 (YuNet + ArcFace)` → "
+            "`Branch A 全生成 AIGC 视频路由 (DefakerOne2 · Qwen3.5-2B)` → "
+            "`Branch B 实拍局部换脸鉴伪与时段定位 (GenD-CLIP + TrackTempoNet)`。"
+        )
+
+        with gr.Tabs(selected=selected_tab):
+            with gr.Tab("Tab 1 · 特定人物肖像维权与视频真伪核查", id="tab1"):
                 with gr.Row():
                     with gr.Column(scale=4):
                         vid_in = gr.Video(label="① 上传待核查视频", sources=["upload"])
@@ -248,7 +414,7 @@ def build_app() -> gr.Blocks:
                 p3_btn.click(lambda m: load_preset_case("case_3", m), inputs=[mode_in], outputs=outputs_t1)
                 p4_btn.click(lambda m: load_preset_case("case_4", m), inputs=[mode_in], outputs=outputs_t1)
 
-            with gr.Tab("Tab 2 · 内置人物库 1:N 换脸溯源（到底盗用了谁的脸？）"):
+            with gr.Tab("Tab 2 · 内置人物库 1:N 换脸溯源（到底盗用了谁的脸？）", id="tab2"):
                 with gr.Row():
                     with gr.Column(scale=4):
                         t2_vid_in = gr.Video(label="上传疑似换脸视频（无需指定参考照）", sources=["upload"])
@@ -271,6 +437,50 @@ def build_app() -> gr.Blocks:
                 t2_run_btn.click(run_gallery_attribution, inputs=[t2_vid_in, t2_mode], outputs=[t2_vid_out, t2_res_html, t2_thumbs])
                 t2_demo_btn.click(lambda m: run_preset_attribution("case_4", m), inputs=[t2_mode], outputs=[t2_vid_out, t2_res_html, t2_thumbs])
 
+            with gr.Tab("Tab 3 · 双分支级联肖像维权筛查（AIGC 路由 + 实拍换脸定位）", id="tab3"):
+                with gr.Row():
+                    with gr.Column(scale=4):
+                        t3_vid_in = gr.Video(label="① 上传待筛查候选视频", sources=["upload"])
+                        t3_ref_in = gr.File(
+                            label="② 上传受保护目标人物参考照（1~3 张，用于 Step 1 目标召回与 Branch B 维权）",
+                            file_count="multiple",
+                            file_types=["image"],
+                        )
+                        t3_mode = gr.Radio(
+                            choices=["均衡 5% FPR（推荐）", "严格 1% FPR（低误报）"],
+                            value="均衡 5% FPR（推荐）",
+                            label="③ Branch B 误报控制档位（Branch A AIGC 路由阈值固定 0.50）",
+                        )
+                        t3_run_btn = gr.Button("执行双分支级联筛查", variant="primary")
+
+                        gr.Markdown("### ④ 双分支级联咬合实测演示（组员 AIGC 样例 + 我方实拍换脸样例）")
+                        with gr.Row():
+                            c_mv1_btn = gr.Button("🔴 AIGC 路由拦截：《Uptown Funk》AI MV (0.986)")
+                            c_mv2_btn = gr.Button("🔴 AIGC 路由拦截：《晚安大小姐》AI MV (0.881)")
+                        with gr.Row():
+                            c_real_btn = gr.Button("🟢 真人实拍放行：黄仁勋 GTC 现场录像 (0.011)")
+                            c_swap2_btn = gr.Button("🔴 实拍局部混剪互补：42s 混剪定位 (Case 2)")
+                        with gr.Row():
+                            c_swap1_btn = gr.Button("🔴 演播室多人局部换脸 + 路人抑制 (Case 1)")
+                            c_swap3_btn = gr.Button("🔴 未见高保真 FaceShifter 级联捕获 (Case 3)")
+
+                    with gr.Column(scale=6):
+                        default_t3_card, _, default_t3_tl, default_t3_hm = load_cascade_showcase("case_2", "均衡 5% FPR（推荐）")
+                        t3_card_out = gr.HTML(value=default_t3_card, label="① 双分支级联路由路径与侵权证据裁决卡")
+                        t3_vid_out = gr.Video(label="② Branch B 实拍换脸分级标注视频（若进入实拍换脸分支）")
+                        with gr.Row():
+                            t3_tl_out = gr.Image(value=default_t3_tl, label="③ 时序风险定位折线图", type="filepath")
+                            t3_hm_out = gr.Image(value=default_t3_hm, label="④ 关键伪造帧异常热力图", type="filepath")
+
+                outputs_t3 = [t3_card_out, t3_vid_out, t3_tl_out, t3_hm_out]
+                t3_run_btn.click(run_live_cascade_screening, inputs=[t3_vid_in, t3_ref_in, t3_mode], outputs=outputs_t3)
+                c_mv1_btn.click(lambda m: load_cascade_showcase("bili_uptown_funk_aigc", m), inputs=[t3_mode], outputs=outputs_t3)
+                c_mv2_btn.click(lambda m: load_cascade_showcase("bili_goodnight_ojosama_aigc", m), inputs=[t3_mode], outputs=outputs_t3)
+                c_real_btn.click(lambda m: load_cascade_showcase("nvidia_jensen_real_control", m), inputs=[t3_mode], outputs=outputs_t3)
+                c_swap2_btn.click(lambda m: load_cascade_showcase("case_2", m), inputs=[t3_mode], outputs=outputs_t3)
+                c_swap1_btn.click(lambda m: load_cascade_showcase("case_1", m), inputs=[t3_mode], outputs=outputs_t3)
+                c_swap3_btn.click(lambda m: load_cascade_showcase("case_3", m), inputs=[t3_mode], outputs=outputs_t3)
+
     return demo
 
 
@@ -279,8 +489,9 @@ def main() -> None:
     p.add_argument("--host", type=str, default="127.0.0.1")
     p.add_argument("--port", type=int, default=7860)
     p.add_argument("--share", action="store_true")
+    p.add_argument("--selected-tab", type=str, default="tab1")
     args = p.parse_args()
-    app = build_app()
+    app = build_app(selected_tab=args.selected_tab)
     app.launch(server_name=args.host, server_port=args.port, share=args.share, theme=gr.themes.Soft())
 
 

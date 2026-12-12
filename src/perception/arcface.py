@@ -78,6 +78,7 @@ class ArcFaceEmbedder:
             avail = ort.get_available_providers()
             providers = ["CUDAExecutionProvider", "CPUExecutionProvider"] if "CUDAExecutionProvider" in avail else ["CPUExecutionProvider"]
         sess_opts = ort.SessionOptions()
+        sess_opts.log_severity_level = 3
         sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         self.session = ort.InferenceSession(str(self.onnx_path), sess_options=sess_opts, providers=providers)
         self.input_name = self.session.get_inputs()[0].name
@@ -125,8 +126,7 @@ class ArcFaceEmbedder:
                     raise FileNotFoundError(f"Cannot read reference image: {item}")
             else:
                 arr = np.asarray(item)
-                # Assume Gradio/PIL RGB numpy array when passed directly unless already BGR?
-                # Wait: allow BGR helper vs RGB standard. Let's inspect or convert explicitly via extract_reference_bank_rgb.
+                # In-memory numpy arrays from Gradio or PIL arrive in standard RGB channel order.
                 img_bgr = cv2.cvtColor(arr, cv2.COLOR_RGB2BGR)
 
             faces = det.detect(img_bgr)
