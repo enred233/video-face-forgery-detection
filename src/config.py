@@ -20,6 +20,7 @@ YUNET_ONNX_PATH = MODELS_DIR / "yunet" / "face_detection_yunet_2023mar.onnx"
 B4_WEIGHTS_PATH = MODELS_DIR / "deepfakebench_b4" / "effnb4_best.pth"
 GEND_MODELS_DIR = MODELS_DIR / "gend_clip"
 TRACK_TEMPO_MODELS_DIR = MODELS_DIR / "track_tempo"
+ABLATION_MODELS_DIR = MODELS_DIR / "ablations"
 CALIBRATION_DIR = MODELS_DIR / "calibration"
 CALIBRATION_PARAMS_PATH = CALIBRATION_DIR / "calibration_params.json"
 
@@ -33,6 +34,9 @@ def resolve_weight_path(filename: str, subdirs: tuple[Path, ...] = ()) -> Path:
         MODELS_DIR / "arcface" / filename,
         MODELS_DIR / "gend_clip" / filename,
         MODELS_DIR / "track_tempo" / filename,
+        ABLATION_MODELS_DIR / "gend_clip" / filename,
+        ABLATION_MODELS_DIR / "track_tempo" / filename,
+        ABLATION_MODELS_DIR / filename,
         CACHE_ROOT / "weights" / filename,
     ])
     if is_colab_runtime():

@@ -4,6 +4,20 @@
 
 ---
 
+## 零、主线 Storyline 导读（供组员理解项目逻辑与制作汇报 PPT）
+
+> **汇报切忌罗列所有测试变体与消融细节**。推荐按下面 4 段主线逻辑只讲透**最终选定的正式模型**，辅助实验一两页带过即可：
+> 1. **痛点驱动（为什么要把两个人的系统级联？）**：视频肖像侵权分为两类互补威胁——**全画面 AI 生成**（无局部贴脸缝，盯脸框容易漏检）和**实拍视频局部换脸**（大片真实背景稀释全局分数、多人同框干扰、真假仅占几秒）；单用任何一侧都会丢掉另一半。
+> 2. **正式方案主线（三步级联，一步一责）**：
+>    - **Step 1 目标人脸召回**（`YuNet + ArcFace`）：用 1～3 张参考照快速滤除无关视频；
+>    - **Step 2 Branch A · 姜承昊 `DefakerOne2`（`Qwen3.5-2B`）**：整帧 `2 FPS` + `8s/2s` 滑窗评分，抓出全生成 AIGC 视频并直接告警拦截；
+>    - **Step 3 Branch B · 潘羽 `FaceGuard` 四阶实拍法医**（仅接手实拍底片）：多脸轨迹追踪解耦路人 → `GenD-CLIP` 仅微调 `<0.05% LayerNorm` 防跨库过拟合 → 自研 `TrackTempoNet (BiGRU + 6D 画质门控 + 50% 参考照丢弃)` 抑频闪与低清抖动 → 温度缩放 + `Neyman-Pearson` 固定误报控制 + 双阈值迟滞解码精确框出 `[t_start, t_end]`。
+> 3. **主次分明的实验呈现建议**：
+>    - **核心主线重点讲**：**实验 6**（319 段同源视频直接证明双分支 `1+1>2`，综合 F1 `95.70%` / AUROC `96.92%`，`fig6`）、**实验 2 & 3**（`TrackTempoNet` 时序定位、频闪降 `96.3%`、路人误报压至 `0.79%` 与定向维权四象限，`fig2 / fig3`）、**实验 1 主结果**（零样本跨库 `Celeb-DF-v2` `94.89%`，`fig1`）；
+>    - **一笔带过做佐证**：`models/ablations/` 里的架构消融与剪枝（证明为什么最终选择 `LN-Tuning` 与 `BiGRU+画质门控`，对应 `fig7` `INT8` 端侧压缩至 `84.7 MB`）。
+
+---
+
 ## 一、统一研究问题与双分支级联架构（对标 `docs/老师要求.md`）
 
 ### 一句话研究问题
@@ -92,7 +106,7 @@ python -m pytest tests/ --basetemp=D:/dl_track_cache/pytest_tmp -v
 | [eval/](eval/) | Stage 4 校准、实验 1～7 评测与 300-DPI 图表生成、[generate_results_md.py](eval/generate_results_md.py) |
 | [app/](app/) | 三 Tab Gradio 交互工作台 ([app/workbench.py](app/workbench.py)) |
 | [tests/](tests/) | Phase 1 基础单测、Phase 4 端到端回归测试与 V2 级联/量化/剪枝测试 ([test_v2_cascade_and_efficiency.py](tests/test_v2_cascade_and_efficiency.py)) |
-| [models/](models/) | 正式主力模型（默认端侧 `gend_vit_b16_delta.pt` + `track_tempo_bigru_full.pt` + `calibration_params.json`；云端高精档 `gend_l14_sym_delta.pt` + `track_tempo_l14_bigru.pt` + `calibration_params_l14.json`）及用于复现实验 1/2/7 的轻量消融对比权重 |
+| [models/](models/) | **仅存放最终选定的正式主力模型**（`gend_clip/`、`track_tempo/`、`calibration/`、`yunet/`）；消融与剪枝对照权重已单独归档至 [models/ablations/](models/ablations/) |
 | [outputs/](outputs/) | 实验 1～7 定量 JSON、[RESULTS.md](outputs/RESULTS.md)、`figures/fig1..fig7` 300-DPI 图表及 Baseline 0 产物 |
 | [docs/](docs/) | [老师要求.md](docs/老师要求.md)、[EXPERIMENT_AUDIT_GUIDE.md](docs/EXPERIMENT_AUDIT_GUIDE.md)、[OVERNIGHT_PROGRESS.md](docs/OVERNIGHT_PROGRESS.md)、[V2_UPGRADE_PROGRESS.md](docs/V2_UPGRADE_PROGRESS.md) |
 | [scripts/](scripts/) | Baseline 0 原始脚本（原样保留）+ `colab_cli.sh` |

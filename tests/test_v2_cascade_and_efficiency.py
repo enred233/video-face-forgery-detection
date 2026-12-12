@@ -31,6 +31,7 @@ from src.config import (
     TRACK_TEMPO_MODELS_DIR,
     get_gend_vitb16_int8_onnx_path,
     get_gend_vitb16_onnx_path,
+    get_track_tempo_ckpt_path,
 )
 from src.models.track_tempo import TrackTempoNet
 from src.pipeline import FaceGuardEngine, GenDONNXRunner
@@ -150,7 +151,7 @@ def test_int8_quantized_onnx_and_pruned_tempo_models():
 
     # Pruned TrackTempoNet checkpoints & L/14 architecture forward check
     for vname in ("bigru_h32", "bigru_h16"):
-        ckpt = TRACK_TEMPO_MODELS_DIR / f"track_tempo_{vname}.pt"
+        ckpt = get_track_tempo_ckpt_path(vname)
         assert ckpt.is_file()
         m, _ = TrackTempoNet.load_checkpoint(ckpt, map_location="cpu")
         m.eval()

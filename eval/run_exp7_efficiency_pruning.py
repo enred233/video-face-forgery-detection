@@ -45,6 +45,7 @@ from eval.run_exp2_temporal import collect_exp2_test_sets, eval_temporal_predict
 from eval.run_exp3_quadrant import _build_cross_eval_pairs
 from src.calibration.calibrator import CalibrationParams, sigmoid_np
 from src.config import (
+    ABLATION_MODELS_DIR,
     CACHE_ROOT,
     CALIBRATION_PARAMS_PATH,
     DATA_SAMPLE_DIR,
@@ -478,8 +479,9 @@ def benchmark_temporal_pruning(npz_root: Path, calib_path: Path) -> list[dict[st
     quad_suites = _build_cross_eval_pairs(npz_root)
 
     ckpt_h64 = TRACK_TEMPO_MODELS_DIR / "track_tempo_bigru_full.pt"
-    ckpt_h32 = _train_pruned_bigru("bigru_h32", proj_dim=32, hidden_dim=32, index_data=index_data, out_dir=TRACK_TEMPO_MODELS_DIR, epochs=12)
-    ckpt_h16 = _train_pruned_bigru("bigru_h16", proj_dim=16, hidden_dim=16, index_data=index_data, out_dir=TRACK_TEMPO_MODELS_DIR, epochs=12)
+    ablation_tempo_dir = ABLATION_MODELS_DIR / "track_tempo"
+    ckpt_h32 = _train_pruned_bigru("bigru_h32", proj_dim=32, hidden_dim=32, index_data=index_data, out_dir=ablation_tempo_dir, epochs=12)
+    ckpt_h16 = _train_pruned_bigru("bigru_h16", proj_dim=16, hidden_dim=16, index_data=index_data, out_dir=ablation_tempo_dir, epochs=12)
 
     m_h64, _ = TrackTempoNet.load_checkpoint(ckpt_h64, map_location="cpu")
     m_h64_mag50 = _build_unstructured_pruned_bigru(ckpt_h64, index_data, sparsity=0.50, finetune_epochs=3)

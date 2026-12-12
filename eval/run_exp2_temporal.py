@@ -29,7 +29,7 @@ from src.calibration.calibrator import (
     softmax_binary_fake_prob,
 )
 from src.calibration.decision import decode_hysteresis_intervals
-from src.config import BASELINE0_DIR, CACHE_ROOT, CALIBRATION_PARAMS_PATH, OUTPUTS_DIR, TRACK_TEMPO_MODELS_DIR
+from src.config import BASELINE0_DIR, CACHE_ROOT, CALIBRATION_PARAMS_PATH, OUTPUTS_DIR, TRACK_TEMPO_MODELS_DIR, get_track_tempo_ckpt_path
 from src.models.track_tempo import TrackTempoNet
 from train.train_track_tempo import _load_track_from_npz, build_local_track_index
 
@@ -215,7 +215,7 @@ def run_exp2(npz_root: Path, calib_path: Path, out_dir: Path, fig_dir: Path) -> 
         ("bigru_no_diff", "BiGRU (w/o 帧间差分)"),
     ]
     for vkey, label in model_specs:
-        ckpt_p = TRACK_TEMPO_MODELS_DIR / f"track_tempo_{vkey}.pt"
+        ckpt_p = get_track_tempo_ckpt_path(vkey)
         if not ckpt_p.is_file():
             continue
         mdl, _ = TrackTempoNet.load_checkpoint(ckpt_p, map_location="cpu")
