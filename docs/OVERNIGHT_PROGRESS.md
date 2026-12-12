@@ -20,7 +20,7 @@
 | 会话名 | GPU 规格 | 启动时间 | 结束时间 | 起始余额 (CU) | 结束余额 (CU) | 消耗 (CU) | 状态核验 |
 | --- | --- | --- | --- | ---: | ---: | ---: | --- |
 | *(预检)* | — | 2026-12-12 00:32 | 2026-12-12 00:32 | 2500.00 | 2500.00 | 0.00 | `Active assignments: 0` |
-| `faceguard_a100` | `L4 (23 GB, 12 vCPU)` *(A100 503 回退)* | 2026-12-12 01:03 | *(待 GitHub 推送完成后销毁)* | 2500.00 | *(实时见销毁记录)* | *(~28 CU)* | — |
+| `faceguard_a100` | `L4 (23 GB, 12 vCPU)` *(A100 503 回退)* | 2026-12-12 01:03 | 2026-12-12 14:09 | 2500.00 | **2465.96** | **34.04** | **`Active assignments: 0`, `Usage rate: 0.00/hr`** |
 
 ---
 
@@ -65,4 +65,4 @@
 - 完成 4 大预设案例双阈值档位（`balanced_5pct` & `strict_1pct`）预渲染（`<0.5s` 秒开）：Case 1 准确消去演播室 2 名路人误报、Case 2 `42.12s` 混剪精准定位 `[8.60s, 11.08s]`（`tIoU = 0.984`）、Case 3 稳定捕获未见 `FaceShifter`、Case 4 `Celeb-DF-v2` 跨访谈准确告警并支持 20 明星 `1:N` Top-3 溯源；
 - `original 599` 样例实测 FPR 从 `36.7%` 降至 **`0.0%`**，跳变 `0.00/min`；
 - `pytest tests/ -v` **13/13 PASSED**；修复 Windows 本地代理环境变量导致 Gradio localhost 自检报错后，验证 `app.workbench` `HTTP 200` 正常启动；
-- 完成全量 Drive 备份 (`101.793 GB`)；下一步执行 `.gitignore` 合规自查与 GitHub `origin/main` 推送，随后销毁 L4 并记录最终账单。
+- 完成全量 Drive 备份 (`101.793 GB` / `29,122` 文件)、本地 `.gitignore` 审计、`git push origin main` 推送，以及销毁 Colab L4 实例并最终核销账单（结束余额 **`2465.96 CU`**，全程累计消耗 **`34.04 CU`**，`Active assignments: 0`，`Usage rate: 0.00/hr`）。
