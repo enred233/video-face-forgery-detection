@@ -158,6 +158,15 @@ def run_exp4(
         "degradation_sweep": deg_sweep,
     }
     (out_dir / "exp4_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    _plot_exp4_figure(summary, cal_report, fig_dir)
+    print(f"[exp4] Saved split risk-coverage summary & fig4 to {out_dir}", flush=True)
+    return summary
+
+
+def _plot_exp4_figure(summary: dict[str, Any], cal_report: dict[str, Any], fig_dir: Path) -> None:
+    setup_plot_style()
+    rc_data = summary["risk_coverage"]
+    deg_sweep = summary["degradation_sweep"]
 
     # 3-panel scientific figure: (a) Reliability Diagram, (b) Split Risk-Coverage, (c) JPEG Degradation
     fig, axes = plt.subplots(1, 3, figsize=(15.8, 4.9))
@@ -211,8 +220,9 @@ def run_exp4(
         ax.axhline(l14_r, color="#E63946", linestyle=":", lw=1.9, label=f"② 升级 Cloud L/14 风险 ({l14_r:.1f}%)")
     ax.set_xlabel("保留覆盖率 Coverage")
     ax.set_ylabel("选择性错误率 Selective Risk (%)")
+    ax.set_ylim(0, 82)
     ax.set_title("(b) 同域低清拒判 vs 未见算法 Risk-Coverage")
-    ax.legend(loc="upper left", fontsize=7.8)
+    ax.legend(loc="upper right", fontsize=7.8, framealpha=0.94)
 
     # Panel (c): JPEG degradation AUROC comparison
     ax = axes[2]
@@ -241,8 +251,6 @@ def run_exp4(
     fig.savefig(fig_dir / "fig4_exp4_calibration_risk_robustness.png", dpi=300)
     fig.savefig(fig_dir / "fig4_exp4_calibration_risk_robustness.pdf")
     plt.close(fig)
-    print(f"[exp4] Saved split risk-coverage summary & fig4 to {out_dir}", flush=True)
-    return summary
 
 
 def main() -> None:
@@ -252,7 +260,14 @@ def main() -> None:
     p.add_argument("--calib", type=Path, default=CALIBRATION_PARAMS_PATH)
     p.add_argument("--out-dir", type=Path, default=OUTPUTS_DIR / "exp4_calibration_robustness")
     p.add_argument("--fig-dir", type=Path, default=OUTPUTS_DIR / "figures")
+    p.add_argument("--replot-only", action="store_true", help="Re-render fig4 from saved exp4_summary.json and calibration_report.json")
     args = p.parse_args()
+    if args.replot_only:
+        summary = json.loads((args.out_dir / "exp4_summary.json").read_text(encoding="utf-8"))
+        cal_report = json.loads((args.out_dir / "calibration_report.json").read_text(encoding="utf-8"))
+        _plot_exp4_figure(summary, cal_report, args.fig_dir)
+        print(f"[exp4] Re-rendered fig4 to {args.fig_dir}", flush=True)
+        return
     run_exp4(args.npz_root, args.ckpt, args.calib, args.out_dir, args.fig_dir)
 
 

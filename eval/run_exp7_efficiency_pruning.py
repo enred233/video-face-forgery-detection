@@ -633,12 +633,12 @@ def plot_fig7_pareto(quant_res: dict[str, Any], prune_rows: list[dict[str, Any]]
     ax2.scatter([xs_kb[1]], [mf1[1]], color="#137333", marker="D", s=75, zorder=5)
 
     for i, r in enumerate(prune_rows):
-        offset_y = 2.0 if i != 1 else -4.2
+        xyoff = (0, 10) if i != 1 else (0, -44)
         ax2.annotate(
             f"{short_names[i]}\n({r['cpu_seq96_latency_ms']:.2f}ms, {r['size_kb']:.0f}KB)",
             (xs_kb[i], ap75[i]),
             textcoords="offset points",
-            xytext=(0, 10 if i != 1 else -24),
+            xytext=xyoff,
             ha="center",
             fontsize=8,
         )
