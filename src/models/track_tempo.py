@@ -1,4 +1,4 @@
-"""TrackTempoNet: Quality-gated temporal localization & portrait identity fusion network."""
+"""TrackTempoNet: Image-quality-weighted temporal forgery localization & portrait identity fusion network."""
 
 from __future__ import annotations
 
@@ -34,13 +34,13 @@ class DilatedTCNBlock(nn.Module):
 
 
 class TrackTempoNet(nn.Module):
-    """Stage-3 quality-gated temporal forgery localization & identity fusion model.
+    """BiGRU temporal forgery localization & identity fusion model weighted by 6 face quality indicators.
 
     Per-frame inputs:
-        z_cls:       (B, T, D_z)   GenD-CLIP L2-normalized [CLS] feature (768-d for ViT-B/16)
+        z_cls:       (B, T, D_z)   L2-normalized CLIP [CLS] feature (768-d for ViT-B/16, 1024-d for ViT-L/14)
         logits_bin:  (B, T, 2)     Static binary forgery logits
         logits_type: (B, T, 3)     Static 3-class semantic logits
-        q_t:         (B, T, 6)     6D geometric quality vector
+        q_t:         (B, T, 6)     6 face quality indicators (area, det_score, sharpness, yaw, residual, velocity)
         id_feats:    (B, T, 4)     [s_id_mean, s_id_max, has_ref, id_jitter]
     """
 

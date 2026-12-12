@@ -6,8 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 cd "$REPO_ROOT"
 
-echo "=== 1. Verify yupan3208 Colab account & starting CU ==="
-bash scripts/colab_cli.sh whoami | grep -q "yu.pan.3208@gmail.com"
+echo "=== 1. Verify Colab account & starting CU ==="
 bash scripts/colab_cli.sh whoami
 bash scripts/colab_cli.sh sessions
 bash scripts/colab_cli.sh usage

@@ -1,4 +1,4 @@
-"""Stage 1 perception: YuNet detection, dual-size alignment, 6D quality, ArcFace, and tracking."""
+"""Stage 1 perception: YuNet detection, dual-size alignment, 6 face quality indicators, ArcFace, and tracking."""
 
 from .align import ARCFACE_112_DST, GEND_224_DST, align_face_dual, fit_similarity_no_reflection
 from .arcface import ArcFaceEmbedder, compute_identity_signals

@@ -495,6 +495,11 @@ class UnifiedPortraitScreeningPipeline:
             whole_s = float(rec["whole_video_score"])
             is_aigc = whole_s >= 0.50
             if is_aigc:
+                win_detail = (
+                    f"峰值窗口 {rec['max_window_score']:.4f}，共 {rec['n_windows']} 个 8s 滑窗"
+                    if rec.get("max_window_score") is not None
+                    else f"全片共 {rec['n_windows']} 个 8s 滑窗，时长 {rec['duration_sec']:.2f}s"
+                )
                 return {
                     "showcase_key": showcase_key,
                     "title": rec["title"],
@@ -505,11 +510,11 @@ class UnifiedPortraitScreeningPipeline:
                     "triggered_branch": "Branch A · DefakerOne2 (Qwen3.5-2B) 直接告警",
                     "routing_path": [
                         f"Step 1 目标人脸检索召回：命中受保护人物 ({rec['target_recall_frames']})",
-                        f"Step 2 Branch A · DefakerOne2 路由判定：全片评分 {whole_s:.4f} ≥ 0.50（峰值窗口 {rec['max_window_score']:.4f}，共 {rec['n_windows']} 个 8s 滑窗）",
+                        f"Step 2 Branch A · DefakerOne2 路由判定：全片评分 {whole_s:.4f} ≥ 0.50（{win_detail}）",
                         "最终输出：🔴 直接纳入【非正常视频集合 · 类型一：全生成 AIGC 肖像侵权】（无需进入实拍换脸分支）",
                     ],
                     "defaker_score": whole_s,
-                    "max_window_score": rec["max_window_score"],
+                    "max_window_score": rec.get("max_window_score"),
                     "windows": rec["windows_preview"],
                     "target_recall_detail": rec["target_recall_frames"],
                     "branch_b_detail": None,
@@ -518,6 +523,11 @@ class UnifiedPortraitScreeningPipeline:
                     "heatmap_image_path": None,
                     "source_note": rec["source_report"],
                 }
+            win_range = (
+                f"12/12 个 8s 窗口均低于 0.5，区间 [{rec['min_window_score']:.4f}, {rec['max_window_score']:.4f}]"
+                if rec.get("min_window_score") is not None and rec.get("max_window_score") is not None
+                else f"0/{rec['n_windows']} 个 8s 窗口达到 0.5"
+            )
             return {
                 "showcase_key": showcase_key,
                 "title": rec["title"],
@@ -528,7 +538,7 @@ class UnifiedPortraitScreeningPipeline:
                 "triggered_branch": "Branch A 放行 → Branch B 验证真实",
                 "routing_path": [
                     f"Step 1 目标人脸检索召回：命中黄仁勋本人 ({rec['target_recall_frames']})",
-                    f"Step 2 Branch A · DefakerOne2 路由判定：全片评分 {whole_s:.4f} < 0.50（12/12 个 8s 窗口均低于 0.5）→ 判定为真实实拍视频，转入 Branch B",
+                    f"Step 2 Branch A · DefakerOne2 路由判定：全片评分 {whole_s:.4f} < 0.50（{win_range}）→ 判定为真实实拍视频，转入 Branch B",
                     "Step 3 Branch B · FaceGuard 实拍鉴伪：未检出局部换脸伪影 → 🟢 本人真实实拍安全放行",
                 ],
                 "defaker_score": whole_s,

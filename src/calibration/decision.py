@@ -1,4 +1,4 @@
-"""Dual-threshold hysteresis interval decoding & five-state business matrix decision."""
+"""Dual-threshold forgery interval extraction [t_start, t_end] & five-state business matrix decision."""
 
 from __future__ import annotations
 
@@ -29,12 +29,11 @@ def decode_hysteresis_intervals(
     valid_mask: Optional[np.ndarray] = None,
     subtype: ForgerySubtype = "IDENTITY_SWAP",
 ) -> list[TemporalInterval]:
-    """Decode contiguous forgery intervals [t_start, t_end] using dual-threshold hysteresis.
+    """Extract contiguous forgery intervals [t_start, t_end] using high/low dual thresholds.
 
-    A segment becomes active when prob >= tau_high and stays active while prob >= tau_low.
-    Nearby segments separated by <= merge_gap_sec are merged, and segments shorter than
-    min_duration_sec are filtered out (unless a 1-frame burst spans >= min_duration_sec
-    between adjacent sampled timestamps).
+    A segment starts when prob >= tau_high and stays active while prob >= tau_low (avoiding
+    fragmentation from score jitter near a single cutoff). Nearby segments separated by
+    <= merge_gap_sec are merged, and segments shorter than min_duration_sec are filtered out.
     """
     ts = np.asarray(timestamps_sec, dtype=np.float64)
     fi = np.asarray(frame_indices, dtype=np.int32)

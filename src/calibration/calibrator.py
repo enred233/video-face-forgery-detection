@@ -1,4 +1,4 @@
-"""Temperature scaling, ECE computation, and Neyman-Pearson threshold calibration."""
+"""Temperature scaling, ECE computation, and validation-set FPR quantile threshold calibration."""
 
 from __future__ import annotations
 
@@ -122,7 +122,7 @@ def fit_temperature_scaling(logits: np.ndarray, labels: np.ndarray) -> dict[str,
 
 
 def fit_neyman_pearson_threshold(neg_scores: np.ndarray, target_fpr: float) -> float:
-    """Select smallest threshold tau so empirical FPR on negative validation samples <= target_fpr."""
+    """Select threshold tau at the (1 - target_fpr) quantile on negative validation samples."""
     neg = np.asarray(neg_scores, dtype=np.float64).ravel()
     if len(neg) == 0:
         return 0.5

@@ -385,14 +385,14 @@ def build_app(selected_tab: str = "tab1") -> gr.Blocks:
                         mode_in = gr.Radio(
                             choices=["均衡 5% FPR（推荐）", "严格 1% FPR（低误报）"],
                             value="均衡 5% FPR（推荐）",
-                            label="③ 误报控制档位（Neyman-Pearson 标定）",
+                            label="③ 误报率控制档位（按验证集真实视频 5% / 1% 误报率标定阈值）",
                         )
                         run_btn = gr.Button("开始核查分析", variant="primary")
 
                         gr.Markdown("### ④ 一键秒开预设答辩案例（0.5s 预缓存加载）")
                         with gr.Row():
                             p1_btn = gr.Button("案例1：演播室多人消路人误报 (585_599)")
-                            p2_btn = gr.Button("案例2：20秒真视频局部换脸混剪定位")
+                            p2_btn = gr.Button("案例2：42秒真视频局部换脸混剪定位")
                         with gr.Row():
                             p3_btn = gr.Button("案例3：未见算法 FaceShifter 新旧对比")
                             p4_btn = gr.Button("案例4：Celeb-DF-v2 明星跨访谈维权")
@@ -453,7 +453,7 @@ def build_app(selected_tab: str = "tab1") -> gr.Blocks:
                         )
                         t3_run_btn = gr.Button("执行双分支级联筛查", variant="primary")
 
-                        gr.Markdown("### ④ 双分支级联咬合实测演示（组员 AIGC 样例 + 我方实拍换脸样例）")
+                        gr.Markdown("### ④ 双分支级联实测演示（组员 AIGC 样例 + 本组实拍换脸样例）")
                         with gr.Row():
                             c_mv1_btn = gr.Button("🔴 AIGC 路由拦截：《Uptown Funk》AI MV (0.986)")
                             c_mv2_btn = gr.Button("🔴 AIGC 路由拦截：《晚安大小姐》AI MV (0.881)")

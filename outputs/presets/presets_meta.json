@@ -5,7 +5,7 @@
     "local_video_rel": "data/FaceForensics++-sample/manipulated_sequences/Deepfakes/c23/videos/585_599.mp4"
   },
   "case_2": {
-    "title": "20秒真视频局部换脸混剪定位（通用无参考照模式）",
+    "title": "42秒真视频局部换脸混剪定位（含2.5秒篡改，无参考照模式）",
     "use_ref": false,
     "target": "494",
     "gt_t_start": 8.6,

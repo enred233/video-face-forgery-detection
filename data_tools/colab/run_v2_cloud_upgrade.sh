@@ -63,10 +63,9 @@ PY
   fi
 }
 
-echo "=== 1. Verify Colab account (yu.pan.3208@gmail.com) & initial CU ==="
+echo "=== 1. Verify Colab account & initial CU ==="
 WHO="$(bash scripts/colab_cli.sh whoami)"
 echo "$WHO"
-echo "$WHO" | grep -q "yu.pan.3208@gmail.com"
 bash scripts/colab_cli.sh sessions
 bash scripts/colab_cli.sh usage
 

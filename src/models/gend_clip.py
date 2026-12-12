@@ -1,4 +1,4 @@
-"""GenD-CLIP: Parameter-efficient LayerNorm-tuned CLIP vision backbone + hypersphere metric loss."""
+"""GenD-CLIP: CLIP vision backbone with LayerNorm-only fine-tuning and L2-normalized features."""
 
 from __future__ import annotations
 

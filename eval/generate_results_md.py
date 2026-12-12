@@ -123,9 +123,9 @@ def generate_results_md(outputs_dir: Path = OUTPUTS_DIR) -> Path:
         "## 四、实验 4：Temperature Scaling 校准、双场景低清拒判分析与压缩降质鲁棒性",
         "",
         f"- **Temperature Scaling 概率校准**：$T_{{\\text{{fake}}}} = {exp4['temperature_fake']:.4f}$，ECE 从校准前 `{exp4['ece_before']:.5f}` 降至校准后 `{exp4['ece_after']:.5f}`。",
-        f"- **Neyman-Pearson 受控误报阈值**：严格档 (`FPR ≤ 1%`) $\\tau = {exp4['tau_1pct']:.4f}$；均衡档 (`FPR ≤ 5%`) $\\tau = {exp4['tau_5pct']:.4f}$。",
-        f"- **双场景拆分 Risk-Coverage 选择性拒判实证**：",
-        f"  1. **① 同域 + 多脸低清场景 (`FF++ 4 种方法 + original + 背景路人`)**：AURC = `{rc_in['aurc']:.5f}`；全覆盖错误率为 `{rc_in['risk_full_coverage']:.2%}`，经 `<48px`、画质门控 $g_t < 0.25$ 与迟滞灰区拒判后（保留覆盖率 `{rc_in['coverage_after_48px_abstain']:.2%}`），**选择性错误率显著下降至 `{rc_in['risk_after_48px_abstain']:.2%}`**（`{rc_in.get('risk_delta_pct_pts', 0.0):+.2f}` 个百分点），证明几何画质门控与双阈值灰区有效滤除了低清/侧脸路人及边界模糊噪声。",
+        f"- **按验证集真实视频误报率分位数标定报警阈值**：严格档 (`FPR ≤ 1%`) $\\tau = {exp4['tau_1pct']:.4f}$；均衡档 (`FPR ≤ 5%`) $\\tau = {exp4['tau_5pct']:.4f}$。",
+        f"- **双场景拆分覆盖率-错误率选择性拒判分析**：",
+        f"  1. **① 同域 + 多脸低清场景 (`FF++ 4 种方法 + original + 背景路人`)**：AURC = `{rc_in['aurc']:.5f}`；全覆盖错误率为 `{rc_in['risk_full_coverage']:.2%}`，过滤 `<48px` 小脸、低质量加权帧 ($g_t < 0.25$) 与高低双阈值过渡区后（保留覆盖率 `{rc_in['coverage_after_48px_abstain']:.2%}`），**选择性错误率下降至 `{rc_in['risk_after_48px_abstain']:.2%}`**（`{rc_in.get('risk_delta_pct_pts', 0.0):+.2f}` 个百分点），说明人脸质量加权与拒判策略有效滤除了低清/侧脸路人及边界模糊噪声。",
     ])
     if rc_fs:
         l14_note = ""
@@ -176,8 +176,8 @@ def generate_results_md(outputs_dir: Path = OUTPUTS_DIR) -> Path:
             "- **固定 300 条全生成评测 (`expanded300-r4`)**：`GenBuster-200K-mini` 准确率 **`100%`**（AUROC **`1.0000`**）；`ViF-CoT` AUROC **`0.8916`**；`FilmBench (Kling V3 / Seedance 2.0)` 首轮检出 `77/100 (77.0%)`，32 帧滑窗全帧复检找回 `20/23` 条漏检（累计检出 **`97.0%`**）。",
             "- **B 站 AI MV 与真人实拍对照**：《Uptown Funk》AI MV **`0.9859`**、《晚安大小姐》AI MV **`0.8808`**（均直接拦截告警）；NVIDIA GTC 黄仁勋官方现场实拍录像 **`0.0110`**（`0/12` 窗口达 0.5，安全放行转入实拍分支）。",
             "",
-            f"### 6.2 `{exp6['panel_composition']['total_paired_videos']}` 段多威胁统一视频面板同源实测对比（同等 5% Real-FPR 受控误报标定 vs 原始 0.50 审计）",
-            f"- **关键发现（为什么必须双分支级联 + 受控误报标定）**：在现代高清实拍上零误报的 `DefakerOne2`（原始阈值 `0.50`），面对 `FF++ c23` YouTube 重压缩实拍说话人视频会出现 **`30.00%` (12/40) 的压缩伪影误报**；将其标定至与 `FaceGuard` 同等的 **5% 真实视频误报工作点**（$\\tau_A = {exp6.get('defaker_calibrated_5pct_real_fpr_threshold', 0.996):.4f}$）后，单用 `DefakerOne2` 在 **115 段实拍局部像素混剪视频**上的整段召回率骤降至 **`{exp6['systems']['defaker_only']['localized_spliced_recall_pct']:.2f}%`**（且不具备 `[t_start, t_end]` 时段定位与多人目标身份隔离能力）；反过来单用 `FaceGuard` 在无局部拼接缝的 `FilmBench 40` 全生成人物短剧上召回仅 `{exp6['systems']['faceguard_b16_only']['full_aigc_drama_recall_pct']:.2f}%`。二者通过校准滑窗路由与轨迹定位级联后，在维持低误报的同时实现了四类威胁全面高召回！",
+            f"### 6.2 `{exp6['panel_composition']['total_paired_videos']}` 段多威胁统一混合面板实测对比（按真实视频 5% 误报率对齐工作点 vs 原始 0.50 阈值）",
+            f"- **关键发现（为什么必须双分支级联 + 对齐误报率工作点）**：在现代高清实拍上零误报的 `DefakerOne2`（原始阈值 `0.50`），面对 `FF++ c23` YouTube 重压缩实拍说话人视频会出现 **`30.00%` (12/40) 的压缩伪影误报**；按真实视频 **5% 误报率分位数**重新标定阈值（$\\tau_A = {exp6.get('defaker_calibrated_5pct_real_fpr_threshold', 0.996):.4f}$）后，单用 `DefakerOne2` 在 **115 段实拍局部像素混剪视频**上的整段召回率降至 **`{exp6['systems']['defaker_only']['localized_spliced_recall_pct']:.2f}%`**（且不具备 `[t_start, t_end]` 时段定位与多人目标身份隔离能力）；反过来单用 `FaceGuard` 在无局部拼接缝的 `FilmBench 40` 全生成人物短剧上召回仅 `{exp6['systems']['faceguard_b16_only']['full_aigc_drama_recall_pct']:.2f}%`。两分支按校准后的工作点级联后，在保持低误报的同时实现了四类威胁的全面高召回。",
             "",
             "| 系统方案 | 全生成 AIGC 召回 (`FilmBench 40`) | 实拍换脸召回 (`DF+FS 80`) | 未见 `FaceShifter` 召回 (`40`) | 局部混剪召回 (`Spliced 115`) | 真实视频误报 `Real FPR` | 综合异常 F1 | 统一风险 AUROC (95% CI) |",
             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",

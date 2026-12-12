@@ -71,7 +71,7 @@ OperatingMode = Literal["strict_1pct", "balanced_5pct"]
 
 @dataclass
 class FrameDetection:
-    """Single face detection + dual-size aligned crops + 6D geometric quality."""
+    """Single face detection + dual-size aligned crops + 6 face quality indicators."""
 
     frame_idx: int
     timestamp_sec: float

@@ -1,4 +1,4 @@
-"""Stage 4: Temperature scaling, Neyman-Pearson thresholds, abstain, and hysteresis decoding."""
+"""Stage 4: Temperature scaling, validation FPR quantile thresholds, low-quality abstain, and dual-threshold interval decoding."""
 
 from .calibrator import (
     CalibrationParams,

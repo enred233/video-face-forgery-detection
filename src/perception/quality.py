@@ -1,4 +1,4 @@
-"""6-dimensional geometric & image quality descriptor q_t for quality-gated fusion."""
+"""6 face quality indicators (area, confidence, sharpness, yaw, alignment residual, velocity) for frame weighting."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def compute_quality_6d(
     lstsq_residual: float,
     center_velocity: float = 0.0,
 ) -> np.ndarray:
-    """Return bounded float32 6D geometric quality vector q_t.
+    """Return bounded float32 vector of 6 face quality indicators q_t.
 
     Dimensions:
         0: area_ratio          = (w * h) / (frame_w * frame_h) in [0, 1]
