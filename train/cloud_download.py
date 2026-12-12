@@ -217,7 +217,7 @@ def download_celebdf_v2(datasets_dir: Path) -> dict[str, int | str]:
     out_dir.mkdir(parents=True, exist_ok=True)
     zip_path = datasets_dir / "Celeb-DF-v2.zip"
 
-    # Try direct streaming URL verified on eve Colab A100 (~101 MB/s)
+    # Try direct streaming URL verified on Colab A100 (~101 MB/s)
     used_gdown = False
     try:
         with requests.get(CELEBDF_URL, stream=True, timeout=(20, 120)) as resp:

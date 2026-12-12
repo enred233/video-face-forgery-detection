@@ -261,7 +261,7 @@ def _format_cascade_routing_card(data: dict[str, Any]) -> str:
             for w in windows[:8]
         )
         wins_html = (
-            "<div style='margin-top:10px;'><b>Branch A · DefakerOne2 (8s 窗口 / 2s 步长) 分段路由轨迹抽样：</b>"
+            "<div style='margin-top:10px;'><b>Branch A · DefakerOne2 (8s 窗口 / 2s 步长) 滑窗检测抽样：</b>"
             "<table style='width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px;border:1px solid #E2E8F0;'>"
             "<thead><tr style='background:#F8FAFC;text-align:left;'><th style='padding:4px 8px;'>时间窗口</th>"
             "<th style='padding:4px 8px;'>DefakerOne2 伪造分</th><th style='padding:4px 8px;'>窗口状态</th></tr></thead>"
@@ -288,7 +288,7 @@ def _format_cascade_routing_card(data: dict[str, Any]) -> str:
       <div style="display:flex;align-items:center;font-weight:700;color:#5F6368;">→</div>
       <div style="flex:1.15;background:{ba_bg};border:1.5px solid {ba_bd};border-radius:8px;padding:10px;">
         <div style="font-weight:700;color:#202124;">Step 2 · Branch A (DefakerOne2)</div>
-        <div style="margin-top:4px;color:#3C4043;">Qwen3.5-2B 全画面 AIGC 路由<br><b>{ba_score_txt}</b></div>
+        <div style="margin-top:4px;color:#3C4043;">Qwen3.5-2B 全画面 AI 检测<br><b>{ba_score_txt}</b></div>
       </div>
       <div style="display:flex;align-items:center;font-weight:700;color:#5F6368;">→</div>
       <div style="flex:1.25;background:{bb_bg};border:1.5px solid {bb_bd};border-radius:8px;padding:10px;">
@@ -298,7 +298,7 @@ def _format_cascade_routing_card(data: dict[str, Any]) -> str:
     </div>
 
     <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 14px;font-size:13px;">
-      <b>级联路由决策链路：</b>
+      <b>级联判定流程：</b>
       <ul style="margin:6px 0 0 18px;padding:0;">{steps_li}</ul>
     </div>
     {wins_html}
@@ -364,11 +364,11 @@ def run_live_cascade_screening(video_file, ref_files, mode_choice: str):
 
 
 def build_app(selected_tab: str = "tab1") -> gr.Blocks:
-    with gr.Blocks(title="FaceGuard V2 · 面向肖像维权的 AI 视频鉴别与换脸定位统一工作台") as demo:
+    with gr.Blocks(title="FaceGuard V2 · 面向肖像权保护的 AI 视频鉴别与换脸定位工作台") as demo:
         gr.Markdown(
-            "# 面向肖像维权的 AI 视频鉴别与换脸定位统一系统 (`DefakerOne2` + `FaceGuard`)\n"
-            "**双分支级联架构**：`Step 1 目标人脸检索召回 (YuNet + ArcFace)` → "
-            "`Branch A 全生成 AIGC 视频路由 (DefakerOne2 · Qwen3.5-2B)` → "
+            "# 面向肖像权保护的 AI 视频鉴别与换脸定位系统 (`DefakerOne2` + `FaceGuard`)\n"
+            "**双分支级联架构**：`Step 1 目标人脸快速召回 (YuNet + ArcFace)` → "
+            "`Branch A 全画面 AI 视频检测 (DefakerOne2 · Qwen3.5-2B)` → "
             "`Branch B 实拍局部换脸鉴伪与时段定位 (GenD-CLIP + TrackTempoNet)`。"
         )
 
@@ -427,7 +427,7 @@ def build_app(selected_tab: str = "tab1") -> gr.Blocks:
                             t2_run_btn = gr.Button("开始 1:N 溯源检索", variant="primary")
                             t2_refresh_btn = gr.Button("刷新人物库 (热加载)")
                         t2_demo_btn = gr.Button("一键测试：Celeb-DF-v2 明星换脸溯源示例 (案例4)")
-                        t2_gallery_info = gr.Markdown(value=f"内置名单库目录：`{GALLERY_DIR}`（点击刷新或开始检索即自动热加载）")
+                        t2_gallery_info = gr.Markdown(value="内置名单库目录：`gallery/`（支持热加载，点击刷新或开始检索即自动读取）")
                     with gr.Column(scale=6):
                         t2_vid_out = gr.Video(label="全员鉴伪定位视频")
                         t2_res_html = gr.HTML(label="Top-3 疑似被冒用人物名单、相似度及出现时段")
@@ -437,7 +437,7 @@ def build_app(selected_tab: str = "tab1") -> gr.Blocks:
                 t2_run_btn.click(run_gallery_attribution, inputs=[t2_vid_in, t2_mode], outputs=[t2_vid_out, t2_res_html, t2_thumbs])
                 t2_demo_btn.click(lambda m: run_preset_attribution("case_4", m), inputs=[t2_mode], outputs=[t2_vid_out, t2_res_html, t2_thumbs])
 
-            with gr.Tab("Tab 3 · 双分支级联肖像维权筛查（AIGC 路由 + 实拍换脸定位）", id="tab3"):
+            with gr.Tab("Tab 3 · 双分支级联肖像维权筛查（全画面 AI 检测 + 实拍换脸定位）", id="tab3"):
                 with gr.Row():
                     with gr.Column(scale=4):
                         t3_vid_in = gr.Video(label="① 上传待筛查候选视频", sources=["upload"])
@@ -449,7 +449,7 @@ def build_app(selected_tab: str = "tab1") -> gr.Blocks:
                         t3_mode = gr.Radio(
                             choices=["均衡 5% FPR（推荐）", "严格 1% FPR（低误报）"],
                             value="均衡 5% FPR（推荐）",
-                            label="③ Branch B 误报控制档位（Branch A AIGC 路由阈值固定 0.50）",
+                            label="③ Branch B 误报控制档位（Branch A 全画面 AI 原始阈值 0.50 / 5% FPR 标定阈值 0.9964）",
                         )
                         t3_run_btn = gr.Button("执行双分支级联筛查", variant="primary")
 
@@ -466,7 +466,7 @@ def build_app(selected_tab: str = "tab1") -> gr.Blocks:
 
                     with gr.Column(scale=6):
                         default_t3_card, _, default_t3_tl, default_t3_hm = load_cascade_showcase("case_2", "均衡 5% FPR（推荐）")
-                        t3_card_out = gr.HTML(value=default_t3_card, label="① 双分支级联路由路径与侵权证据裁决卡")
+                        t3_card_out = gr.HTML(value=default_t3_card, label="① 双分支级联判定路径与侵权证据卡片")
                         t3_vid_out = gr.Video(label="② Branch B 实拍换脸分级标注视频（若进入实拍换脸分支）")
                         with gr.Row():
                             t3_tl_out = gr.Image(value=default_t3_tl, label="③ 时序风险定位折线图", type="filepath")

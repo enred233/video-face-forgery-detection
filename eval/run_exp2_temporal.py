@@ -1,7 +1,7 @@
 """Experiment 2: Fairly calibrated temporal localization (AP@tIoU, F1) & real-clip flicker / BG-FPR ablation.
 
 Every TrackTempoNet variant (BiGRU, 1D-TCN, Transformer, w/o q_t, w/o diff) is independently
-calibrated on the held-out validation set via Temperature Scaling and 5% FPR Neyman-Pearson
+calibrated on the held-out validation set via Temperature Scaling and 5% FPR quantile threshold
 thresholding so horizontal structural/feature ablations are 100% fair.
 """
 
@@ -211,8 +211,8 @@ def run_exp2(npz_root: Path, calib_path: Path, out_dir: Path, fig_dir: Path) -> 
         ("bigru_full", "TrackTempoNet-BiGRU (Ours)"),
         ("tcn_full", "TrackTempoNet-1D-TCN"),
         ("transformer_full", "TrackTempoNet-Transformer"),
-        ("bigru_no_qgate", "BiGRU (w/o 画质门控 q_t)"),
-        ("bigru_no_diff", "BiGRU (w/o 帧间差分)"),
+        ("bigru_no_qgate", "BiGRU (无 6 项质量指标帧加权)"),
+        ("bigru_no_diff", "BiGRU (无相邻帧特征变化量)"),
     ]
     for vkey, label in model_specs:
         ckpt_p = get_track_tempo_ckpt_path(vkey)

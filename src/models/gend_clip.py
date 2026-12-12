@@ -131,7 +131,7 @@ def _inject_lora_into_vision_model(vision_model: nn.Module, rank: int = 1) -> in
 
 
 class GenDCLIP(nn.Module):
-    """CLIP Vision encoder adapted via LN-Tuning / LoRA / Linear Probe with L2 hypersphere heads."""
+    """CLIP Vision encoder adapted via LN-Tuning / LoRA / Linear Probe with L2-normalized feature heads."""
 
     def __init__(
         self,

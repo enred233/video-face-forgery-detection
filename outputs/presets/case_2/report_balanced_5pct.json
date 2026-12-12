@@ -1,5 +1,5 @@
 {
-  "video_path": "D:/evado_onedrive/OneDrive/Desktop/仓库/video-face-forgery-detection/outputs/presets/case_2/source.mp4",
+  "video_path": "outputs/presets/case_2/source.mp4",
   "video_name": "source.mp4",
   "fps": 25.0,
   "total_frames": 1053,
@@ -63,7 +63,7 @@
   "report_html_path": "outputs/presets/case_2/report_balanced_5pct.html",
   "extra_meta": {},
   "preset_meta": {
-    "title": "20秒真视频局部换脸混剪定位（通用无参考照模式）",
+    "title": "42秒真视频局部换脸混剪定位（含2.5秒篡改，无参考照模式）",
     "use_ref": false,
     "target": "494",
     "gt_t_start": 8.6,

@@ -120,13 +120,17 @@ def test_unified_cascade_pipeline_and_batch_report(tmp_path: Path):
 
 @pytest.mark.parametrize(
     "showcase_key",
-    ["bili_uptown_funk_aigc", "bili_goodnight_ojosama_aigc", "nvidia_jensen_real_control", "case_1", "case_2", "case_3"],
+    ["bili_uptown_funk_aigc", "bili_goodnight_ojosama_aigc", "nvidia_jensen_real_control", "case_1", "case_2", "case_3", "case_4"],
 )
 def test_workbench_tab3_cascade_showcases(showcase_key: str):
     t0 = time.perf_counter()
     card_html, _, _, _ = load_cascade_showcase(showcase_key, "均衡 5% FPR（推荐）")
     assert (time.perf_counter() - t0) < 0.5
     assert "Step 1" in card_html and "Branch A" in card_html and "Branch B" in card_html
+    assert "20秒" not in card_html
+    assert "1.0000 < 0.50" not in card_html
+    assert "0.6792 < 0.50" not in card_html
+    assert "0.9890 < 0.50" not in card_html
 
 
 def test_int8_quantized_onnx_and_pruned_tempo_models():

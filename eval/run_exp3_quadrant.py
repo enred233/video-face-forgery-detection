@@ -299,7 +299,7 @@ def run_exp3(npz_root: Path, ckpt_path: Path, calib_path: Path, out_dir: Path, f
         ax2.text(xi, tpr5s[xi] + 1.2, f"{tpr5s[xi]:.1f}", ha="center", fontsize=8)
         ax2.text(xi + w, tpr1s[xi] + 1.2, f"{tpr1s[xi]:.1f}", ha="center", fontsize=8)
 
-    fig.suptitle("实验 3：定向肖像维权四象限端到端评测（跨场景/跨访谈零泄露参考集）", fontsize=13, fontweight="bold")
+    fig.suptitle("实验 3：定向肖像维权四象限端到端评测（跨场景/跨访谈独立参考集）", fontsize=13, fontweight="bold")
     fig.tight_layout()
     fig_dir.mkdir(parents=True, exist_ok=True)
     fig.savefig(fig_dir / "fig3_exp3_quadrant_confusion_roc.png", dpi=300)

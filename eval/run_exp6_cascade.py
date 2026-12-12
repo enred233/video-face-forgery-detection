@@ -219,7 +219,7 @@ def run_exp6(
                 "pred_alert": int(best_s14 >= tau_l14),
             }
 
-    # Neyman-Pearson 5% Real-Camera FPR threshold on FF++ c23 real videos for fair matched-FPR comparison
+    # Validation-calibrated 5% Real-Camera FPR threshold on FF++ c23 real videos for fair matched-FPR comparison
     real_whole_scores = sorted(
         float(r["score_fake"]) for r in panel_rows if r["method"] == "original"
     )
@@ -434,7 +434,7 @@ def run_exp6(
     ax1.set_xticklabels(cats, fontsize=8.8)
     ax1.set_ylim(0, 126)
     ax1.set_ylabel("检出召回率 / 真实放行率 (%)")
-    ax1.set_title("(a) 315 段多威胁统一面板：单分支盲区 vs 双分支级联互补闭环 (5% FPR 同等标定)")
+    ax1.set_title("(a) 315 段多威胁统一面板：单分支短板 vs 双分支级联互补 (5% FPR 同等标定)")
     ax1.legend(loc="upper center", ncol=2, fontsize=8.0, framealpha=0.94)
 
     # Panel (b): Overall Multi-Threat F1 & Macro-Recall & AUROC comparison

@@ -36,7 +36,7 @@ __pycache__/
 /outputs/presets/*.html
 /outputs/presets/**/*.html
 
-# Tab-2 1:N attribution portrait gallery (local photos kept on eve, excluded from git)
+# Tab-2 1:N attribution portrait gallery (local photos kept locally, excluded from git)
 /gallery/*
 !/gallery/README.md
 

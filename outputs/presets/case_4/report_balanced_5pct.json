@@ -1,5 +1,5 @@
 {
-  "video_path": "D:/evado_onedrive/OneDrive/Desktop/仓库/video-face-forgery-detection/outputs/presets/case_4/source.mp4",
+  "video_path": "outputs/presets/case_4/source.mp4",
   "video_name": "source.mp4",
   "fps": 30.0,
   "total_frames": 328,

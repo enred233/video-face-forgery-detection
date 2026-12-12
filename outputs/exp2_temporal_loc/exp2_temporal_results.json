@@ -82,7 +82,7 @@
       "n_bg_tracks": 157
     },
     {
-      "method": "BiGRU (w/o 画质门控 q_t)",
+      "method": "BiGRU (无 6 项质量指标帧加权)",
       "temp_fake": 2.329,
       "tau_high_5pct": 0.5765,
       "tau_low_5pct": 0.3747,
@@ -98,7 +98,7 @@
       "n_bg_tracks": 157
     },
     {
-      "method": "BiGRU (w/o 帧间差分)",
+      "method": "BiGRU (无相邻帧特征变化量)",
       "temp_fake": 2.1376,
       "tau_high_5pct": 0.6568,
       "tau_low_5pct": 0.4269,

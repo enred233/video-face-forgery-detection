@@ -1169,7 +1169,7 @@ def step_finalize_l14_and_train(backup_to_drive: bool = True) -> None:
             tmp_tar.unlink(missing_ok=True)
             print(f"[l14:backup] Saved {l14_drive_tar} ({l14_drive_tar.stat().st_size / (1024**3):.3f} GB)", flush=True)
 
-    # Pack lightweight transfer bundle (<3 MB; heavy filmbench40_faceguard_tracks.json excluded) for download to local eve
+    # Pack lightweight transfer bundle (<3 MB; heavy filmbench40_faceguard_tracks.json excluded) for download to local workstation
     bundle_tar = WORK_DIR / "v2_cloud_results.tar.gz"
     subprocess.run(
         ["tar", "--exclude=./filmbench40_faceguard_tracks.json", "-czf", str(bundle_tar), "-C", str(V2_OUT_DIR), "."],

@@ -137,7 +137,7 @@ def classify_tracklet_decision(
     operating_mode: OperatingMode = "balanced_5pct",
     raw_frame_probs: Optional[np.ndarray] = None,
 ) -> TrackletDecision:
-    """Apply Stage-4 calibration, abstain guard, hysteresis decoding, and 5-state mapping."""
+    """Apply Stage-4 calibration, abstain guard, dual-threshold interval extraction, and 5-state mapping."""
     tau_high, tau_low = calib.get_thresholds(operating_mode)
     cal_probs = np.asarray(sigmoid_np(frame_logits / max(calib.temp_fake, 1e-4)), dtype=np.float32)
 

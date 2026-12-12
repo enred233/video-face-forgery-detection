@@ -3,7 +3,7 @@
 Part A — Static Backbone Edge Quantization (`GenD-CLIP ViT-B/16`):
   - Quantizes `D:\dl_track_cache\weights\gend_vit_b16.onnx` (FP32) to `gend_vit_b16_int8.onnx` (INT8)
     via `onnxruntime.quantization.quantize_dynamic` (kept strictly in external D: cache, out of Git).
-  - Benchmarks `PyTorch FP32` vs `ONNX FP32` vs `ONNX INT8` on `eve` CPU across:
+  - Benchmarks `PyTorch FP32` vs `ONNX FP32` vs `ONNX INT8` on local CPU across:
       * Model file size (MB) & compression ratio
       * Single-frame CPU latency (ms/frame) & single-video tracklet throughput (FPS)
       * Prediction score Pearson/Spearman correlation, probability MAE, feature cosine parity,
@@ -598,7 +598,7 @@ def plot_fig7_pareto(quant_res: dict[str, Any], prune_rows: list[dict[str, Any]]
 
     ax1_r = ax1.twinx()
     bars_lat = ax1_r.bar(x + w / 2, lats, width=w, color="#1A73E8", label="CPU 单帧耗时 (ms/frame, 右轴)")
-    ax1_r.set_ylabel("eve CPU 单帧推理延迟 (ms/frame)", color="#1A73E8")
+    ax1_r.set_ylabel("本地 CPU 单帧推理延迟 (ms/frame)", color="#1A73E8")
     ax1_r.set_ylim(0, max(lats) * 1.28)
 
     for idx, m in enumerate(q_models):

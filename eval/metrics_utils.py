@@ -16,7 +16,7 @@ def compute_eer(y_true: np.ndarray, y_score: np.ndarray) -> float:
 
 
 def compute_tpr_at_fpr(y_true: np.ndarray, y_score: np.ndarray, target_fpr: float) -> float:
-    """Compute Neyman-Pearson interpolated TPR at `target_fpr` via `np.interp`.
+    """Compute interpolated TPR at `target_fpr` via `np.interp`.
 
     Collapses vertical ties at identical FPR values to their upper TPR envelope before
     piecewise-linear interpolation, eliminating discrete step jumps on tied scores.

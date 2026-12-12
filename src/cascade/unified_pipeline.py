@@ -576,7 +576,18 @@ class UnifiedPortraitScreeningPipeline:
         ivs = [iv for t in alerts for iv in t.get("intervals", [])]
         iv_text = ", ".join(f"[{iv['t_start']:.2f}s, {iv['t_end']:.2f}s]" for iv in ivs) or "全时段告警"
 
-        score_str = f"{d_score:.4f} < 0.50（全画面为实拍底片，纯 AIGC 检测器未告警）" if d_score is not None else "实拍底片路由"
+        score_str = "实拍底片分支"
+        triggered_desc = "Branch A 判实拍放行 → Branch B (FaceGuard) 精准捕获换脸与时段"
+        if d_score is not None:
+            if d_score < 0.50:
+                score_str = f"{d_score:.4f} < 0.50（全画面为实拍底片，纯 AIGC 检测器未告警）→ 路由至 Branch B 实拍换脸分支"
+            elif d_score < 0.9964:
+                score_str = f"{d_score:.4f} < 0.9964（按 5% 真实视频误报率标定阈值下未拦截）→ 转入 Branch B 定位局部换脸轨迹与时段"
+                triggered_desc = "Branch A 标定阈值下未拦截 → Branch B (FaceGuard) 精准捕获换脸与时段"
+            else:
+                score_str = f"{d_score:.4f} ≥ 0.9964（Branch A 可判整片异常，但无法区分多人身份与精确时段 → 仍需 Branch B 完成目标轨迹定位与路人隔离）"
+                triggered_desc = "Branch A 标定告警 + Branch B (FaceGuard) 补全多人身份隔离与时段定位"
+
         return {
             "showcase_key": showcase_key,
             "title": fg_data.get("preset_meta", {}).get("title", showcase_key),
@@ -584,11 +595,11 @@ class UnifiedPortraitScreeningPipeline:
             "category": "REAL_SHOOT_FACE_SWAP_ALERT",
             "category_label": "🔴 实拍局部换脸/篡改肖像侵权告警",
             "is_abnormal_infringement": True,
-            "triggered_branch": "Branch A 判实拍放行 → Branch B (FaceGuard) 精准捕获换脸与时段",
+            "triggered_branch": triggered_desc,
             "routing_path": [
                 f"Step 1 目标人脸检索召回：命中受保护目标人脸轨迹 (共 {len(fg_data.get('tracklets', []))} 条人脸轨迹"
                 + (f", 最高匹配 cos={max_cos:.3f})" if fg_data.get("has_ref") else "，通用多脸筛查模式)"),
-                f"Step 2 Branch A · DefakerOne2 路由判定：全片 AIGC 评分 {score_str} → 路由至 Branch B 实拍换脸分支",
+                f"Step 2 Branch A · DefakerOne2 检测评分：全片 AIGC 评分 {score_str}",
                 f"Step 3 Branch B · FaceGuard 轨迹鉴伪：检出肖像侵权轨迹 (伪造概率 {peak_p:.3f})，定位可疑时段 {iv_text} → 🔴 纳入【非正常视频集合 · 类型二：实拍局部换脸侵权】",
             ],
             "defaker_score": d_score,

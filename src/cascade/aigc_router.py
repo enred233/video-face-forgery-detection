@@ -136,7 +136,7 @@ VERIFIED_AIGC_SHOWCASE_RECORDS: dict[str, dict[str, Any]] = {
         "title": "B站 AI MV《晚安大小姐》（黄仁勋 & 马斯克 AI 生成唱跳）",
         "video_name": "Goodnight_Ojosama_Jensen_Musk_720p.mp4",
         "video_sha256": "54f54fb7be623530c1b6ce09bae1fa8e45bed3cd514043af7d4b48243c2d259e",
-        "duration_sec": 118.48,
+        "duration_sec": 118.53,
         "rendered_duration_sec": 118.48,
         "resolution": "1280x720",
         "target_person": "Jensen Huang / Elon Musk",

@@ -1,4 +1,4 @@
-"""Stage 4 statistical calibration: Temperature scaling, Neyman-Pearson FPR thresholds & tau_id."""
+"""Stage 4 statistical calibration: Temperature scaling, validation FPR quantile thresholds & tau_id."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def fit_temporal_variant_calibration(
     index_data: dict[str, Any] | None = None,
     hysteresis_low_ratio: float = 0.65,
 ) -> dict[str, float]:
-    """Independently fit validation-set Temperature Scaling and Neyman-Pearson 1%/5% FPR thresholds for any TrackTempoNet variant."""
+    """Independently fit validation-set Temperature Scaling and 1%/5% FPR quantile thresholds for any TrackTempoNet variant."""
     if index_data is None:
         index_data = build_local_track_index(npz_root)
     model.eval()
@@ -242,7 +242,7 @@ def calibrate_from_validation(
     ts_fake = fit_temperature_scaling(z_fake, y_fake)
     temp_fake = ts_fake["temperature"]
 
-    # Track-level top-20% calibrated probabilities on negative tracks for Neyman-Pearson threshold
+    # Track-level top-20% calibrated probabilities on negative tracks for validation FPR quantile threshold
     neg_track_scores = []
     for neg_fl in neg_track_probs:
         p = sigmoid_np(neg_fl / max(temp_fake, 1e-4))
