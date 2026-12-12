@@ -398,6 +398,13 @@ def run_exp6(
     )
 
     # Plot Figure 6: 2-panel complementarity visualization
+    _plot_exp6_figure(system_summaries, fig_dir)
+    print(f"[exp6] Saved results & fig6 to {exp6_dir}", flush=True)
+    return out_payload
+
+
+def _plot_exp6_figure(system_summaries: dict[str, Any], fig_dir: Path) -> None:
+    setup_plot_style()
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, 5.4), gridspec_kw={"width_ratios": [1.35, 1.0]})
 
     cats = [
@@ -462,14 +469,12 @@ def run_exp6(
     ax2.set_title("(b) 统一混合面板综合 F1 / Macro-Recall / AUROC")
     ax2.legend(loc="lower right", fontsize=8.0)
 
-    fig.suptitle("实验 6：全生成 AIGC 路由 (DefakerOne2) 与实拍换脸定位 (FaceGuard) 双分支级联互补性实证", fontsize=13, fontweight="bold")
+    fig.suptitle("实验 6：全画面 AI 视频检测 (DefakerOne2) 与实拍换脸定位 (FaceGuard) 双分支级联互补性实证", fontsize=13, fontweight="bold")
     fig.tight_layout()
     fig_dir.mkdir(parents=True, exist_ok=True)
     fig.savefig(fig_dir / "fig6_exp6_cascade_complementarity.png", dpi=300)
     fig.savefig(fig_dir / "fig6_exp6_cascade_complementarity.pdf")
     plt.close(fig)
-    print(f"[exp6] Saved results & fig6 to {exp6_dir}", flush=True)
-    return out_payload
 
 
 def main() -> None:
@@ -477,7 +482,13 @@ def main() -> None:
     p.add_argument("--npz-root", type=Path, default=CACHE_ROOT / "npz")
     p.add_argument("--exp6-dir", type=Path, default=OUTPUTS_DIR / "exp6_cascade_routing")
     p.add_argument("--fig-dir", type=Path, default=OUTPUTS_DIR / "figures")
+    p.add_argument("--replot-only", action="store_true", help="Re-render fig6 from saved exp6_cascade_results.json")
     args = p.parse_args()
+    if args.replot_only:
+        saved = json.loads((args.exp6_dir / "exp6_cascade_results.json").read_text(encoding="utf-8"))
+        _plot_exp6_figure(saved["systems"], args.fig_dir)
+        print(f"[exp6] Re-rendered fig6 to {args.fig_dir}", flush=True)
+        return
     run_exp6(args.npz_root, args.exp6_dir, args.fig_dir)
 
 

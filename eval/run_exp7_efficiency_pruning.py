@@ -681,7 +681,13 @@ def main() -> None:
     p.add_argument("--calib", type=Path, default=CALIBRATION_PARAMS_PATH)
     p.add_argument("--out-dir", type=Path, default=OUTPUTS_DIR / "exp7_efficiency_pruning")
     p.add_argument("--fig-dir", type=Path, default=OUTPUTS_DIR / "figures")
+    p.add_argument("--replot-only", action="store_true", help="Re-render fig7 from saved exp7_results.json")
     args = p.parse_args()
+    if args.replot_only:
+        saved = json.loads((args.out_dir / "exp7_results.json").read_text(encoding="utf-8"))
+        plot_fig7_pareto(saved["static_backbone_quantization"], saved["temporal_network_pruning"], args.fig_dir)
+        print(f"[exp7] Re-rendered fig7 to {args.fig_dir}", flush=True)
+        return
     run_exp7(args.npz_root, args.calib, args.out_dir, args.fig_dir)
 
 

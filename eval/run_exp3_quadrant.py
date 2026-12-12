@@ -256,6 +256,13 @@ def run_exp3(npz_root: Path, ckpt_path: Path, calib_path: Path, out_dir: Path, f
     (out_dir / "exp3_quadrant_results.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
     # Plot Figure 3: Left = Confusion Matrix of Ours on Celeb-DF-v2 Cross-Interview (or DFD), Right = Macro-F1 & TPR@FPR comparison
+    _plot_exp3_figure(report, fig_dir)
+    print(f"[exp3] Saved quadrant results & fig3 to {out_dir}", flush=True)
+    return report
+
+
+def _plot_exp3_figure(report: dict[str, Any], fig_dir: Path) -> None:
+    setup_plot_style()
     main_key = "celebdf_cross_interview" if "celebdf_cross_interview" in report["suites"] else next(iter(report["suites"]))
     main_suite = report["suites"][main_key]
     cm = np.asarray(main_suite["methods"]["ours_supervised"]["confusion_matrix"], dtype=np.float64)
@@ -305,8 +312,6 @@ def run_exp3(npz_root: Path, ckpt_path: Path, calib_path: Path, out_dir: Path, f
     fig.savefig(fig_dir / "fig3_exp3_quadrant_confusion_roc.png", dpi=300)
     fig.savefig(fig_dir / "fig3_exp3_quadrant_confusion_roc.pdf")
     plt.close(fig)
-    print(f"[exp3] Saved quadrant results & fig3 to {out_dir}", flush=True)
-    return report
 
 
 def main() -> None:
@@ -316,7 +321,13 @@ def main() -> None:
     p.add_argument("--calib", type=Path, default=CALIBRATION_PARAMS_PATH)
     p.add_argument("--out-dir", type=Path, default=OUTPUTS_DIR / "exp3_portrait_quadrant")
     p.add_argument("--fig-dir", type=Path, default=OUTPUTS_DIR / "figures")
+    p.add_argument("--replot-only", action="store_true", help="Re-render fig3 from saved exp3_quadrant_results.json")
     args = p.parse_args()
+    if args.replot_only:
+        saved = json.loads((args.out_dir / "exp3_quadrant_results.json").read_text(encoding="utf-8"))
+        _plot_exp3_figure(saved, args.fig_dir)
+        print(f"[exp3] Re-rendered fig3 to {args.fig_dir}", flush=True)
+        return
     run_exp3(args.npz_root, args.ckpt, args.calib, args.out_dir, args.fig_dir)
 
 
