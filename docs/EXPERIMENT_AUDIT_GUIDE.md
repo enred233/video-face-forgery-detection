@@ -77,5 +77,4 @@
 | 实验 6 双分支级联评测重跑 | `D:\conda_envs\faceguard\python.exe -m eval.run_exp6_cascade` |
 | 实验 7 端侧量化与剪枝评测 | `D:\conda_envs\faceguard\python.exe -m eval.run_exp7_efficiency_pruning` |
 | 三 Tab 交互工作台启动 | `D:\conda_envs\faceguard\python.exe -m app.workbench` |
-| 课堂答辩矢量 PDF + 可编辑 PPTX + 讲稿渲染 | `D:\conda_envs\faceguard\python.exe -m slides.final_defense.build_defense_html` → `render_deck.py` → `export_pptx.py` → `build_speaking_script.py` |
 | 全量自动化回归测试（24 项契约） | `D:\conda_envs\faceguard\python.exe -m pytest tests/ --basetemp=D:\dl_track_cache\pytest_tmp -v` |

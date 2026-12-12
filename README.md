@@ -1,6 +1,6 @@
 # 面向肖像维权的 AI 视频鉴别与换脸定位系统（FaceGuard + DefakerOne2 双分支级联 V2）
 
-> **给评委与组员的阅读入口**：本仓库将 `FaceGuard`（实拍局部换脸鉴伪、跨帧轨迹时序定位与特定人物肖像维权）与组员姜承昊的 `ai-video-detection-lab`（`DefakerOne2` 全生成 AIGC 视频路由 + 滑窗复检）深度融合为统一肖像维权筛查系统，完整保留 `Baseline 0` 对照，并交付 **7 组可复现实验报告、端云双档 (`Edge B/16 INT8` + `Cloud L/14`) 模型权重、3-Tab 交互工作台及 Google Research 风格课堂答辩 PPT 源码与逐页讲稿**。
+> **给评委与组员的阅读入口**：本仓库将 `FaceGuard`（实拍局部换脸鉴伪、跨帧轨迹时序定位与特定人物肖像维权）与组员姜承昊的 `ai-video-detection-lab`（`DefakerOne2` 全生成 AIGC 视频路由 + 滑窗复检）深度融合为统一肖像维权筛查系统，完整保留 `Baseline 0` 对照，并交付 **7 组可复现实验报告、端云双档 (`Edge B/16 INT8` + `Cloud L/14`) 模型权重及 3-Tab 交互工作台**。
 
 ---
 
@@ -65,7 +65,7 @@
 
 ---
 
-## 四、快速上手与课堂答辩资产索引
+## 四、快速上手与实验图表索引
 
 ### 1. 启动三 Tab 统一交互工作台 / 运行全量测试
 ```bash
@@ -76,10 +76,10 @@ python -m app.workbench
 python -m pytest tests/ --basetemp=D:/dl_track_cache/pytest_tmp -v
 ```
 
-### 2. Google Research 风格课堂答辩 PPT 与讲稿（`slides/final_defense/`）
-- [slides/final_defense/build_defense_html.py](slides/final_defense/build_defense_html.py) & [slides/final_defense/render_deck.py](slides/final_defense/render_deck.py)：生成 12 页正片 + 2 页备页矢量 PDF（严格内嵌华文中宋 + 仿宋 + Times New Roman 零假粗体）；
-- [slides/final_defense/export_pptx.py](slides/final_defense/export_pptx.py)：导出同版式可自由编辑的 `FaceGuard_深度学习大作业汇报.pptx`；
-- [slides/final_defense/speaking_script.md](slides/final_defense/speaking_script.md)：9 分钟逐页口播讲稿与 8 个高频尖锐追问标准回答口径。
+### 2. 实验总报告与高清科研图表（供理解架构与制作汇报材料）
+- [outputs/RESULTS.md](outputs/RESULTS.md)：实验 1～7 完整定量指标汇总表（含 1000× Bootstrap 95% 置信区间）；
+- [outputs/figures/](outputs/figures/)：`fig1`～`fig7` 共 7 张 300-DPI 科研图表（`.png` 与矢量 `.pdf` 双格式）；
+- [docs/EXPERIMENT_AUDIT_GUIDE.md](docs/EXPERIMENT_AUDIT_GUIDE.md)：各实验设计逻辑、核查指令与复现指引。
 
 ---
 
@@ -91,9 +91,8 @@ python -m pytest tests/ --basetemp=D:/dl_track_cache/pytest_tmp -v
 | [train/](train/) | Colab GPU 静态主干训练、V2 云端全链路升级 (`cloud_v2_upgrade.py`) 及 `TrackTempoNet` 训练 (`train_track_tempo.py`) |
 | [eval/](eval/) | Stage 4 校准、实验 1～7 评测与 300-DPI 图表生成、[generate_results_md.py](eval/generate_results_md.py) |
 | [app/](app/) | 三 Tab Gradio 交互工作台 ([app/workbench.py](app/workbench.py)) |
-| [slides/final_defense/](slides/final_defense/) | Google Research 风格汇报 HTML/PDF 渲染器、可编辑 PPTX 导出器与 [speaking_script.md](slides/final_defense/speaking_script.md) |
 | [tests/](tests/) | Phase 1 基础单测、Phase 4 端到端回归测试与 V2 级联/量化/剪枝测试 ([test_v2_cascade_and_efficiency.py](tests/test_v2_cascade_and_efficiency.py)) |
-| [models/](models/) | `GenD-CLIP` 增量权重、端云 `TrackTempoNet` 权重（含 `track_tempo_l14_bigru.pt` 与 `h32/h16` 剪枝版）及校准 JSON |
+| [models/](models/) | 正式主力模型（默认端侧 `gend_vit_b16_delta.pt` + `track_tempo_bigru_full.pt` + `calibration_params.json`；云端高精档 `gend_l14_sym_delta.pt` + `track_tempo_l14_bigru.pt` + `calibration_params_l14.json`）及用于复现实验 1/2/7 的轻量消融对比权重 |
 | [outputs/](outputs/) | 实验 1～7 定量 JSON、[RESULTS.md](outputs/RESULTS.md)、`figures/fig1..fig7` 300-DPI 图表及 Baseline 0 产物 |
 | [docs/](docs/) | [老师要求.md](docs/老师要求.md)、[EXPERIMENT_AUDIT_GUIDE.md](docs/EXPERIMENT_AUDIT_GUIDE.md)、[OVERNIGHT_PROGRESS.md](docs/OVERNIGHT_PROGRESS.md)、[V2_UPGRADE_PROGRESS.md](docs/V2_UPGRADE_PROGRESS.md) |
 | [scripts/](scripts/) | Baseline 0 原始脚本（原样保留）+ `colab_cli.sh` |

@@ -1,9 +1,9 @@
-# FaceGuard V2 双分支级联升级、高精/轻量化实验与答辩交付进度账本 (V2 Upgrade Progress Log)
+# FaceGuard V2 双分支级联升级与高精/轻量化实验进度账本 (V2 Upgrade Progress Log)
 
 > 启动时间：2026-12-12 17:32 (UTC+8)
 > 完成核销时间：2026-12-12 21:20 (UTC+8)
 > 主机：`eve` (Windows 11 CPU-only, 磁盘隔离：大缓存/量化权重/新特征全部落盘 `D:\dl_track_cache\`，零写入 OneDrive 暂存或 `C:` 盘)
-> 核心目标：深度合并 `FaceGuard`（实拍局部换脸鉴伪与时段定位）与组员姜承昊 `ai-video-detection-lab`（`DefakerOne2` 全生成 AIGC 视频路由），完成实验 6 级联互补性实证、`TrackTempoNet-L/14` 云端高精升级、实验 7 INT8 量化与剪枝帕累托前沿、3 项历史统计细节修复、代码重构及 Google Research 风格双格式课堂答辩 PPT + 逐页讲稿交付。
+> 核心目标：深度合并 `FaceGuard`（实拍局部换脸鉴伪与时段定位）与组员姜承昊 `ai-video-detection-lab`（`DefakerOne2` 全生成 AIGC 视频路由），完成实验 6 级联互补性实证、`TrackTempoNet-L/14` 云端高精升级、实验 7 INT8 量化与剪枝帕累托前沿、3 项历史统计细节修复及代码重构。
 
 ---
 
@@ -12,8 +12,7 @@
 - [x] **Phase A.1–A.3（双分支级联系统合并与三 Tab 工作台）**：归档架构图至 `docs/assets/system_architecture_target.jpg`（`.gitignore` 已隔离）、新增 `src/cascade/`（`aigc_router.py` + `unified_pipeline.py`）、升级 `app/workbench.py` 三 Tab 级联筛查工作台（兼容原有 4 案例 `<0.5s` 瞬时加载 + 6 组双分支咬合演示）
 - [x] **Phase A.4 & B.1（Colab GPU 实验 6 级联互补性 + Cloud `TrackTempoNet-L/14`）**：在单台 Colab `L4` GPU（`faceguard_v2`）上连续完成 `DefakerOne2 preview (Qwen3.5-2B)` 319 段原生 `.mp4` 整帧推理 + 全量 `9,355` 段 `GenD-CLIP ViT-L/14` (`z_dim=1024`) 轨迹抽取 + `TrackTempoNet-L/14` 12 轮训练、Stage 4 校准及 1000× Bootstrap 全基准评测，回传 `models/track_tempo/track_tempo_l14_bigru.pt` (`0.95 MB`) 与 `models/calibration/calibration_params_l14.json`
 - [x] **Phase B.2–B.4（端侧 INT8 量化/剪枝、3 项统计细节修复与代码重构）**：完成 `gend_vit_b16_int8.onnx` 动态 INT8 量化（`327.53 MB → 84.70 MB, 3.87×`）与 `BiGRU` 4 档剪枝消融（`h=64 / 50% L1 / h=32 / h=16`）；完成实验 2 独立 5% FPR 校准、实验 3 `np.interp` 上包络 ROC 插值与 `tau_id` 扫描、实验 4 双场景拆分 Risk-Coverage 及公共工具重构
-- [x] **Phase C（Google Research 风格课堂答辩 PPT 双格式 + 14 页逐页视觉质检 + 讲稿）**：基于最新落盘的 7 组实验与 `Cloud L/14` JSON 渲染终版 `faceguard_defense.pdf`（`pypdf` 校验仅内嵌 `/STZhongsong`、`/FangSong`、`/TimesNewRomanPSMT` 三字体，零假粗体）、可编辑 `FaceGuard_深度学习大作业汇报.pptx` 与 `speaking_script.md`，并逐页 `read_file` 质检 `slide-01..14.png` 至零重叠、零截断
-- [x] **Phase D（收尾核销与交付同步）**：Colab `Active assignments: 0` & `Usage rate: 0.00/hr` 终审核验（余额 `2458.03 CU`）、全量 `pytest` 24/24 PASSED、`.gitignore` 隐私与体积审计、`git push origin main`、打包校验 `D:\dl_track_cache\handoff\03_FaceGuard_Final_Slides_and_Script.zip` (`13.15 MB`)
+- [x] **Phase C（收尾核销与仓库同步）**：Colab `Active assignments: 0` & `Usage rate: 0.00/hr` 终审核验（余额 `2458.03 CU`）、全量 `pytest` PASSED、`.gitignore` 隐私与体积审计及 `git push origin main`
 
 ---
 
